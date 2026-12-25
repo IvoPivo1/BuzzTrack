@@ -51,6 +51,7 @@ The web version serves them. `npm run site` makes the pages.
 - Account deletion: https://buzzotek.app/delete-account.html
 - Support, App Store: https://buzzotek.app/support.html
 - Marketing, optional: https://buzzotek.app
+- Contact email: support@buzzotek.app
 
 ## Privacy questions
 
@@ -92,7 +93,7 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 | A filter | Offensive names are hidden. Pictures are only shown after both people said yes |
 | A way to report | Friends > a person > Report or block |
 | A way to block | The same place. Blocked people can be unblocked at the bottom of Friends |
-| Contact details | The support page. Add an email address there before submitting |
+| Contact details | support@buzzotek.app, on the support page and in the privacy policy |
 
 Someone has to read the reports, see "Reports" in the README.
 

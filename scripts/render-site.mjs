@@ -6,10 +6,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { privacyPolicy, PRIVACY_UPDATED } from '../src/domain/privacy.ts';
+import { privacyPolicy, PRIVACY_UPDATED, SUPPORT_EMAIL } from '../src/domain/privacy.ts';
 
 const { name } = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8')).expo;
 const folder = fileURLToPath(new URL('../public/', import.meta.url));
+const mail = `<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`;
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const page = (title, body) => `<!doctype html>
@@ -60,7 +61,7 @@ writeFileSync(
 <p>Open your profile from the Home screen, scroll to "Your data" and choose "Delete my account". The account and everything in it is erased at once: your email address, drinks, own products, collection, scan results, friends, name, picture and settings.</p>
 <p>To keep the account and erase only your log and settings, choose "Delete all my data" instead.</p>
 <h2>Without the app</h2>
-<p>Write to the contact address on ${name}'s page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>
+<p>Write to ${mail} from the email address of the account, and ask for it to be deleted.</p>
 <h2>What remains</h2>
 <p>Nothing in the account. Reports you made about others are kept without your name until they have been dealt with. The number of scans made that day is kept without a name until the next day, to limit costs. Any backups of the database disappear on their own schedule.</p>
 <p><a href="privacy.html">Privacy policy</a></p>`,
@@ -83,7 +84,7 @@ writeFileSync(
 <h2>My data</h2>
 <p>You can export or delete everything in your profile. See <a href="delete-account.html">how to delete your account</a> and the <a href="privacy.html">privacy policy</a>.</p>
 <h2>Contact</h2>
-<p>Found a mistake, or need help with something else? <a href="https://github.com/IvoPivo1/BuzzTrack/issues">Write to us on GitHub</a>. Everyone can read what you write there, so leave out your email address and other private details.</p>
+<p>Found a mistake, or need help with something else? Write to ${mail}.</p>
 <p><small>${name} is not medical advice. Energy drinks are not suitable for children or during pregnancy.</small></p>`,
   ),
 );

@@ -4,6 +4,9 @@
  */
 export const PRIVACY_UPDATED = '25 December 2026';
 
+/** Where people reach the developer. The support page and the stores use it too. */
+export const SUPPORT_EMAIL = 'support@buzzotek.app';
+
 /** `app` is the app's name. It is passed in because the script that makes the web page can't use the app's imports. */
 export const privacyPolicy = (app: string): readonly { title: string; text: readonly string[] }[] => [
   {
@@ -36,7 +39,8 @@ export const privacyPolicy = (app: string): readonly { title: string; text: read
       'Supabase runs the database and sign-in. The database is in Stockholm, in the EU.',
       'OpenAI receives a photo when you scan a drink, and nothing about who you are. It is asked not to store the photo, but may keep it for up to 30 days to detect abuse. This can happen outside the EU.',
       'Vercel delivers the web version. Like any website host, it sees your internet address when you open it. It does not receive your drinks.',
-      'An email service delivers the codes for confirming your address and resetting your password.',
+      'Resend delivers the emails with codes for confirming your address and resetting your password, so it sees your email address.',
+      `If you write to ${SUPPORT_EMAIL}, ImprovMX forwards your email to the developer.`,
       'When you share your Wrapped or an export, you choose the app that receives it.',
     ],
   },
@@ -57,7 +61,7 @@ export const privacyPolicy = (app: string): readonly { title: string; text: read
   {
     title: 'Your rights',
     text: [
-      `You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on ${app}'s page in the App Store and Google Play. If you are testing ${app}, ask the person who sent it to you.`,
+      `You can see, correct, export and delete your data in the app. You can also write to ${SUPPORT_EMAIL} for help with any of this, or to object to how your data is used.`,
       'If you live in the EU you can complain to your data protection authority. In Sweden that is Integritetsskyddsmyndigheten, imy.se.',
     ],
   },
