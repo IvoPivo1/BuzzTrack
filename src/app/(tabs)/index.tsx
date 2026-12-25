@@ -19,19 +19,20 @@ import { QuickLog } from '@/features/home/QuickLog';
 import { TodayHero } from '@/features/home/TodayHero';
 import { WeekCard } from '@/features/home/WeekCard';
 import { SampleNotice } from '@/features/SampleNotice';
+import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
 import { useToday } from '@/state/useToday';
 import { gutter, maxContentWidth, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const openEntry = (entry: DrinkEntry) => router.push({ pathname: '/entry/[id]', params: { id: entry.id } });
-const openLog = () => router.push('/log');
 
 export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
   const { entries, products, catalogue, preferences, sync } = useAppData();
+  const { account } = useAccount();
 
   const summary = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
@@ -58,8 +59,8 @@ export default function Home() {
           ) : entries.length === 0 ? (
             <EmptyState
               title="What's your first drink?"
-              message="Pick it from the list and your week, spending and collection start filling in here."
-              action={{ label: 'Log a drink', onPress: openLog }}
+              message={`${account ? 'Scan the can' : 'Pick it from the list'} and your week, spending and collection start filling in here.`}
+              action={account ? { label: 'Scan a drink', onPress: () => router.push('/scan') } : { label: 'Log a drink', onPress: () => router.push('/log') }}
             />
           ) : (
             <>

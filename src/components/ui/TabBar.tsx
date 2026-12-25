@@ -3,6 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAccount } from '@/state/Account';
 import { haptics } from '@/theme/haptics';
 import { brand, onBrand, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -22,6 +23,8 @@ const TABS: Record<string, { label: string; icon: IconName; active: IconName }> 
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  // The scanner runs on the server, so a build without one logs from the list.
+  const { available: canScan } = useAccount();
 
   const tabs = state.routes.map((route, index) => {
     const tab = TABS[route.name];
@@ -57,13 +60,13 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         {tabs.slice(0, 2)}
         <View style={styles.tab}>
           <Tappable
-            accessibilityLabel="Log a drink"
+            accessibilityLabel={canScan ? 'Scan a drink' : 'Log a drink'}
             onPress={() => {
               haptics.tap();
-              router.push('/log');
+              router.push(canScan ? '/scan' : '/log');
             }}
             style={[styles.action, { borderColor: theme.surface }]}>
-            <Icon name="add" size={34} color={onBrand} />
+            <Icon name={canScan ? 'scan' : 'add'} size={canScan ? 30 : 34} color={onBrand} />
           </Tappable>
         </View>
         {tabs.slice(2)}

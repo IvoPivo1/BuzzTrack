@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(39);
+select plan(52);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -86,6 +86,24 @@ select is((select count(*)::int from user_product_collection), 0, 'B sees none o
 select is((select array_agg(display_name) from users), array[''], 'B sees only their own profile');
 select is((select count(*)::int from user_preferences), 1, 'B sees only their own preferences');
 select lives_ok($$select pg_temp.log_drink('00000000-0000-0000-0000-00000000000b', 'e1', null, '2026-03-01')$$, 'B can use an id that A uses');
+
+-- Scans: written by the server, confirmed and deleted by their owner.
+reset role;
+select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000a', 'm', 2, 3)), null, 'a first scan is allowed');
+select isnt((select scan_id from start_scan('00000000-0000-0000-0000-00000000000a', 'm', 2, 3)), null, 'a second scan gets an id');
+select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000a', 'm', 2, 3)), 'user', 'the limit per user holds');
+select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000b', 'm', 2, 3)), null, 'another user can still scan');
+select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000b', 'm', 2, 3)), 'total', 'the limit for everyone holds');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is((select count(*)::int from drink_scans), 1, 'B sees only their own scans');
+select lives_ok($$update drink_scans set confirmed_product_id = 'red-bull-original-250'$$, 'B can confirm a scan');
+select throws_ok($$update drink_scans set result = '{}'$$, '42501', null, 'what the AI saw cannot be changed');
+select throws_ok($$insert into drink_scans (user_id, model) values ('00000000-0000-0000-0000-00000000000b', 'm')$$, '42501', null, 'scans cannot be faked');
+select throws_ok($$select start_scan('00000000-0000-0000-0000-00000000000b', 'm', 99, 99)$$, '42501', null, 'the app cannot start scans past the limits');
+select lives_ok($$delete from drink_scans$$, 'B can delete their scans');
+reset role;
+select is((select count(*)::int from drink_scans where user_id = '00000000-0000-0000-0000-00000000000a' and confirmed_product_id is null), 2, 'A''s scans are untouched');
+select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000b', 'm', 1, 99)), 'user', 'deleting scans does not reset the limit');
 
 -- Nobody signed in.
 select pg_temp.sign_out();

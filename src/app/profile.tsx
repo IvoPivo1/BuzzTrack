@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { deleteScans } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -116,11 +117,16 @@ export default function Profile() {
         message={`Every drink, every drink you added and your settings will be erased from ${account ? 'your account and all your phones' : 'this phone'}. This can't be undone.`}
         confirmLabel="Delete everything"
         onCancel={() => setAsking(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           setAsking(null);
           deleteAllData();
           haptics.warn();
-          showToast({ text: 'All data deleted' });
+          const scansGone = account === null || (await deleteScans(account.id));
+          showToast(
+            scansGone
+              ? { text: 'All data deleted' }
+              : { text: "What the scanner saw couldn't be deleted", detail: 'Everything else is gone. Try again when you are online' },
+          );
         }}
       />
       <ConfirmDialog

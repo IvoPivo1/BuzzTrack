@@ -3,6 +3,7 @@
   // Local copy of the backend for development: `npx supabase start`. Everything not listed is the default.
   "project_id": "buzztrack",
   "db": { "major_version": 17, "seed": { "enabled": false } },
+  "functions": { "scan-drink": { "verify_jwt": true, "import_map": "./functions/scan-drink/deno.json" } },
   "auth": {
     "site_url": "buzztrack://",
     "enable_signup": true,

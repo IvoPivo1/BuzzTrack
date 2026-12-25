@@ -30,8 +30,9 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
+# local env files, with secrets of the backend in the second
 .env
+supabase/functions/.env
 .env*.local
 
 # typescript
