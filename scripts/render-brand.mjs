@@ -30,6 +30,7 @@ function svg({ size = 1024, scale, canColor, boltColor, background }) {
 
 mkdirSync(`${root}assets/brand`, { recursive: true });
 mkdirSync(`${root}assets/images`, { recursive: true });
+mkdirSync(`${root}public`, { recursive: true });
 
 const marks = {
   'mark-night': svg({ scale: 1, canColor: NIGHT }),
@@ -37,11 +38,12 @@ const marks = {
 };
 for (const [name, text] of Object.entries(marks)) writeFileSync(`${root}assets/brand/${name}.svg`, text);
 
-const png = (name, options, size) =>
-  sharp(Buffer.from(svg(options))).resize(size, size).png().toFile(`${root}assets/images/${name}.png`);
+const png = (name, options, size, folder = 'assets/images') =>
+  sharp(Buffer.from(svg(options))).resize(size, size).png().toFile(`${root}${folder}/${name}.png`);
+const icon = { scale: 0.8, canColor: NIGHT, boltColor: LIME, background: LIME };
 
 await Promise.all([
-  png('icon', { scale: 0.8, canColor: NIGHT, boltColor: LIME, background: LIME }, 1024),
+  png('icon', icon, 1024),
   // Android masks adaptive icons to the middle 66%.
   png('android-icon-foreground', { scale: 0.56, canColor: NIGHT }, 1024),
   png('android-icon-monochrome', { scale: 0.56, canColor: '#FFFFFF' }, 1024),
@@ -49,5 +51,9 @@ await Promise.all([
   png('android-icon-notification', { scale: 0.9, canColor: '#FFFFFF' }, 96),
   png('splash-icon', { scale: 1, canColor: NIGHT }, 1024),
   png('favicon', { scale: 0.92, canColor: NIGHT, boltColor: LIME, background: LIME }, 64),
+  // For the web version on a phone's Home Screen. Android cuts these to its own shape.
+  png('apple-touch-icon', icon, 180, 'public'),
+  png('icon-192', { ...icon, scale: 0.62 }, 192, 'public'),
+  png('icon-512', { ...icon, scale: 0.62 }, 512, 'public'),
 ]);
-console.log('Brand files written to assets/brand and assets/images');
+console.log('Brand files written to assets/brand, assets/images and public');

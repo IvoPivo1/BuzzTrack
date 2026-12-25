@@ -79,6 +79,14 @@ npx eas-cli@latest submit --platform ios
 The texts, privacy answers and age answers for both stores are in [docs/store-listing.md](docs/store-listing.md).
 The app ids `com.buzztrack.app` in `app.json` can't be changed after the first release.
 
+## Web version
+
+A browser version for testers, who only need the link. `vercel.json` holds everything Vercel needs: import
+the repository there and add the two values from `.env.example` as environment variables. Every merge to
+`main` then updates the site. Reminders and making the Wrapped picture only exist in the phone app.
+
+`npx expo export --platform web` makes the same files in `dist`.
+
 ## Where things are
 
 ```

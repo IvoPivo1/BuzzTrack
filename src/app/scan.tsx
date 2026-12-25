@@ -1,8 +1,7 @@
-import { useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
+import { View } from 'react-native';
 
 import { scanDrink, type ScanProblem } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
@@ -12,6 +11,8 @@ import { Section } from '@/components/ui/Section';
 import { Sheet } from '@/components/ui/Sheet';
 import { matchScan, seenName, type ScanResult } from '@/domain/scan';
 import type { Product } from '@/domain/types';
+import type { PhotoSource } from '@/features/photos/toJpeg';
+import { useCameraAccess } from '@/features/scan/LiveCamera';
 import { preparePhoto, type Photo } from '@/features/scan/photo';
 import { Viewfinder } from '@/features/scan/Viewfinder';
 import { goBack } from '@/navigation';
@@ -49,7 +50,7 @@ export default function Scan() {
   const { account } = useAccount();
   const { products } = useAppData();
   const focused = useIsFocused();
-  const [permission, askPermission] = useCameraPermissions();
+  const camera = useCameraAccess();
   const [step, setStep] = useState<Step>({ kind: 'aim' });
   const running = useRef<AbortController | null>(null);
 
@@ -98,7 +99,7 @@ export default function Scan() {
     setStep({ kind: 'aim' });
   };
 
-  const readSource = (source: { uri: string; width: number; height: number }) => void read(() => preparePhoto(source), source.uri);
+  const readSource = (source: PhotoSource) => void read(() => preparePhoto(source), source.uri);
 
   const openLibrary = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images' }).catch(() => null);
@@ -195,26 +196,31 @@ export default function Scan() {
   }
 
   // Still asking the phone. It answers within a frame or two.
-  if (!permission) return <View style={{ flex: 1 }} />;
+  if (!camera.state) return <View style={{ flex: 1 }} />;
 
-  if (!permission.granted && step.kind === 'aim') {
+  if (camera.state !== 'granted' && step.kind === 'aim') {
+    const { openSettings } = camera;
     return (
       <Sheet title="Scan a drink">
         <EmptyState
           title="Point, tap, logged"
           message={
-            permission.canAskAgain
+            camera.state === 'ask'
               ? 'BuzzTrack uses the camera to recognise your can. The photo goes to OpenAI for that and is not kept by BuzzTrack.'
-              : 'The camera is switched off for BuzzTrack. You can turn it on in your phone settings.'
+              : openSettings
+                ? 'The camera is switched off for BuzzTrack. You can turn it on in your phone settings.'
+                : "This browser doesn't let BuzzTrack use the camera. Take or choose a photo of your can instead. To use the camera here, open BuzzTrack in Safari or Chrome and allow it."
           }
           action={
-            permission.canAskAgain
-              ? { label: 'Use the camera', onPress: () => void askPermission() }
-              : { label: 'Open settings', onPress: () => void Linking.openSettings() }
+            camera.state === 'ask' ? { label: 'Use the camera', onPress: () => void camera.ask() }
+            : openSettings ? { label: 'Open settings', onPress: () => void openSettings() }
+            : { label: 'Take or choose a photo', onPress: () => void openLibrary() }
           }
         />
         <View style={{ gap: space.sm }}>
-          <Button label="Choose a photo" kind="secondary" icon="images-outline" onPress={() => void openLibrary()} />
+          {camera.state === 'blocked' && !openSettings ? null : (
+            <Button label="Choose a photo" kind="secondary" icon="images-outline" onPress={() => void openLibrary()} />
+          )}
           <Button label="Pick from the list" kind="secondary" icon="list" onPress={openList} />
         </View>
       </Sheet>

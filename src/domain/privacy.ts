@@ -25,6 +25,7 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
     text: [
       'Supabase runs the database and sign-in. The database is in Stockholm, in the EU.',
       'OpenAI receives a photo when you scan a drink, and nothing about who you are. It is asked not to store the photo, but may keep it for up to 30 days to detect abuse. This can happen outside the EU.',
+      'Vercel delivers the web version. Like any website host, it sees your internet address when you open it. It does not receive your drinks.',
       'An email service delivers the codes for confirming your address and resetting your password.',
       'When you share your Wrapped or an export, you choose the app that receives it.',
     ],
@@ -45,7 +46,7 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
   {
     title: 'Your rights',
     text: [
-      'You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on BuzzTrack\'s page in the App Store and Google Play.',
+      'You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on BuzzTrack\'s page in the App Store and Google Play. If you are testing BuzzTrack, ask the person who sent it to you.',
       'If you live in the EU you can complain to your data protection authority. In Sweden that is Integritetsskyddsmyndigheten, imy.se.',
     ],
   },
