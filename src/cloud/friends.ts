@@ -1,4 +1,4 @@
-import type { AddFriendResult, Friend } from '@/domain/friends';
+import type { AddFriendResult, BlockedPerson, Friend, ReportReason } from '@/domain/friends';
 
 import { supabase } from './client';
 
@@ -45,3 +45,11 @@ export const addFriend = (code: string) => call<AddFriendResult>('add_friend', {
 export const acceptFriend = (id: string) => call<boolean>('accept_friend', { p_user_id: id });
 /** Ends a friendship, declines a request or takes one back. */
 export const removeFriend = (id: string) => call<null>('remove_friend', { p_user_id: id });
+/** Ends the friendship or request for good. With a reason it also files a report. False when the person is no longer in the list. */
+export const blockPerson = (id: string, reason: ReportReason | null) =>
+  call<boolean>('block_person', reason ? { p_user_id: id, p_reason: reason } : { p_user_id: id });
+export const unblockPerson = (id: string) => call<null>('unblock_person', { p_user_id: id });
+export async function listBlocked(): Promise<BlockedPerson[]> {
+  const rows = await call<{ user_id: string; display_name: string }[]>('list_blocked');
+  return rows.map((r) => ({ id: r.user_id, name: r.display_name }));
+}

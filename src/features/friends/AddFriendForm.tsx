@@ -18,6 +18,7 @@ const SENT: Partial<Record<AddFriendResult, { text: string; detail?: string }>> 
 const REFUSED: Partial<Record<AddFriendResult, string>> = {
   self: 'That is your own code. Ask your friend for theirs.',
   unknown: 'Nobody has this code. Check it, or ask your friend for a new one.',
+  blocked: 'You blocked this person. Unblock them at the bottom of this page first.',
   full: 'One of you has reached the limit of 100 friends and requests.',
 };
 

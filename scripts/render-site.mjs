@@ -62,7 +62,7 @@ writeFileSync(
 <h2>Without the app</h2>
 <p>Write to the contact address on ${name}'s page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>
 <h2>What remains</h2>
-<p>Nothing in the account. The number of scans made that day is kept without a name until the next day, to limit costs. Any backups of the database disappear on their own schedule.</p>
+<p>Nothing in the account. Reports you made about others are kept without your name until they have been dealt with. The number of scans made that day is kept without a name until the next day, to limit costs. Any backups of the database disappear on their own schedule.</p>
 <p><a href="privacy.html">Privacy policy</a></p>`,
   ),
 );
@@ -78,6 +78,8 @@ writeFileSync(
 <p>Choose "I forgot my password" where you sign in. You get a code by email. Look in the spam folder if it does not arrive.</p>
 <h2>Someone I don't know sent me a friend request</h2>
 <p>Decline it, then choose "Get a new code" under Friends. Your old code stops working. You can remove a friend at any time by opening them in the list.</p>
+<h2>Someone's name or picture is offensive</h2>
+<p>Choose "Report or block" below them under Friends and say what is wrong. They can't reach you any more, they are not told, and we look at the report.</p>
 <h2>My data</h2>
 <p>You can export or delete everything in your profile. See <a href="delete-account.html">how to delete your account</a> and the <a href="privacy.html">privacy policy</a>.</p>
 <h2>Contact</h2>

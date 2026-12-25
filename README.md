@@ -87,6 +87,23 @@ the repository there and add the two values from `.env.example` as environment v
 
 `npx expo export --platform web` makes the same files in `dist`.
 
+## Reports
+
+People can report a friend's name or picture. Nothing announces a report, so look regularly: Apple asks for
+timely answers. In the Supabase dashboard, open the SQL editor:
+
+```sql
+select * from private.reports order by created_at;
+-- Take away an offensive name and picture. The second line makes this win over the copy on the person's phone.
+update public.users set display_name = '', avatar = null, edited_at = now() where id = '<reported_id>';
+update public.user_preferences set edited_at = now() where user_id = '<reported_id>';
+-- Done with it.
+delete from private.reports where id = <id>;
+```
+
+To keep someone out, ban the user under Authentication > Users. Words that hide a name are in
+`private.blocked_words` and can be changed without a new version of the app.
+
 ## Where things are
 
 ```

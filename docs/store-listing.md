@@ -64,7 +64,7 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 | Profile picture, optional | Photos or Videos | Photos | App functionality | Yes |
 | Photo for the scanner | Photos or Videos | Photos, processed for a moment, shared with a service provider | App functionality | No |
 | Account id and friend code | Identifiers, User ID | Personal info, user IDs | App functionality | Yes |
-| Friends and requests, optional | Contacts (it includes a social graph) | Contacts | App functionality | Yes |
+| Friends, requests and blocked people, optional | Contacts (it includes a social graph) | Contacts | App functionality | Yes |
 | What the scanner recognised and what was logged | User Content, Other | App activity, other user-generated content | App functionality | Yes |
 
 ## Age
@@ -83,14 +83,21 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 | Contests, gambling, loot boxes | None. Friends are listed by name and not ranked |
 | Everything else | None |
 
-## Open before the App Store
+## Names and pictures from other people
 
-Friends see names and pictures that people choose themselves. For content like that, [guideline 1.2](https://developer.apple.com/app-store/review/guidelines/)
-asks for a filter, a way to report, a way to block and contact details. The app can remove a friend,
-decline a request and replace a code, but it can't report or block yet.
+[Guideline 1.2](https://developer.apple.com/app-store/review/guidelines/) asks for four things when people see content from each other:
+
+| Asked for | In the app |
+| --- | --- |
+| A filter | Offensive names are hidden. Pictures are only shown after both people said yes |
+| A way to report | Friends > a person > Report or block |
+| A way to block | The same place. Blocked people can be unblocked at the bottom of Friends |
+| Contact details | The support page. Add an email address there before submitting |
+
+Someone has to read the reports, see "Reports" in the README.
 
 ## For the reviewers
 
-> Buzzotek works without an account: open it and choose "Start fresh", then the round button or the list. The scanner and friends need an account. Before the first photo the app says that it goes to OpenAI. Test account: (email and password of an account made for review). Every result is confirmed by the user. To delete the account: Profile > Delete my account.
+> Buzzotek works without an account: open it and choose "Start fresh", then the round button or the list. The scanner and friends need an account. Before the first photo the app says that it goes to OpenAI. To report or block someone: Friends > the person > Report or block. Test account: (email and password of an account made for review). Every result is confirmed by the user. To delete the account: Profile > Delete my account.
 
 Make the review account in the app shortly before submitting. Don't write its password here, because this repository is public.
