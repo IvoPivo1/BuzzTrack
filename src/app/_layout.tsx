@@ -79,6 +79,9 @@ function App() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="profile" />
+          <Stack.Screen name="compare" />
+          <Stack.Screen name="wrapped/index" />
+          <Stack.Screen name="wrapped/[year]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="account" options={{ presentation: 'modal' }} />
           <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen name="log/index" options={{ presentation: 'modal' }} />

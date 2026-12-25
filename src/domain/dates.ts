@@ -50,7 +50,6 @@ export function startOfWeek(key: string): string {
 export const monthOf = (key: string) => key.slice(0, 7);
 export const yearOf = (key: string) => key.slice(0, 4);
 export const startOfMonth = (key: string) => `${monthOf(key)}-01`;
-export const startOfYear = (key: string) => `${yearOf(key)}-01-01`;
 
 /** Moves a YYYY-MM month key. */
 export function addMonths(month: string, delta: number): string {
@@ -69,6 +68,32 @@ export const endOfMonth = (month: string) => `${month}-${pad(daysInMonth(month))
 export function monthLabel(month: string, withYear = true): string {
   const [y, m] = month.split('-').map(Number);
   return withYear ? `${MONTHS[m - 1]} ${y}` : MONTHS[m - 1];
+}
+
+/** "7–13 Dec 2026", "28 Dec 2026 – 3 Jan 2027", or "Jul–Dec 2026" when only the months matter. */
+export function rangeLabel(from: string, to: string, monthsOnly = false): string {
+  const [a, b] = [from, to].map((key) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return { y, m: MONTHS[m - 1].slice(0, 3), d };
+  });
+  const start = monthsOnly ? a.m : `${a.d} ${a.m}`;
+  const end = monthsOnly ? `${b.m} ${b.y}` : `${b.d} ${b.m} ${b.y}`;
+  if (a.y !== b.y) return `${start} ${a.y} – ${end}`;
+  if (from === to) return end;
+  if (monthsOnly) return `${start}–${end}`;
+  return a.m === b.m ? `${a.d}–${end}` : `${start} – ${end}`;
+}
+
+/** The same day in another year. 29 February becomes the 28th where there is none. */
+export function sameDayInYear(key: string, year: string): string {
+  const month = `${year}-${key.slice(5, 7)}`;
+  return `${month}-${pad(Math.min(Number(key.slice(8)), daysInMonth(month)))}`;
+}
+
+/** "25 December". */
+export function longDay(key: string): string {
+  const [, m, d] = key.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
 }
 
 export function dayLabel(key: string, today: string): string {

@@ -23,6 +23,9 @@ export interface Palette {
   /** Chart marks: at least 3:1 against `surface`. */
   mark: string;
   markQuiet: string;
+  /** Second series next to `mark`. Told apart from it with every kind of colour vision. */
+  markAlt: string;
+  markAltQuiet: string;
   danger: string;
   scrim: string;
 }
@@ -39,6 +42,8 @@ export const palettes: Record<'light' | 'dark', Palette> = {
     accent: '#6A3FD6',
     mark: brand.purple,
     markQuiet: '#CDBDF9',
+    markAlt: '#D9730D',
+    markAltQuiet: '#F3CFAE',
     danger: '#C22F45',
     scrim: 'rgba(21,21,31,0.5)',
   },
@@ -53,6 +58,8 @@ export const palettes: Record<'light' | 'dark', Palette> = {
     accent: brand.lime,
     mark: '#9B73F8',
     markQuiet: '#54457F',
+    markAlt: '#D0812A',
+    markAltQuiet: '#65482F',
     danger: '#FF8593',
     scrim: 'rgba(0,0,0,0.6)',
   },

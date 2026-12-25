@@ -1,5 +1,5 @@
 import { formatMg, formatMoneyTotal, plural } from '@/domain/format';
-import type { Metric, Totals } from '@/domain/stats';
+import { totalOf, type Metric, type Totals } from '@/domain/stats';
 
 export const METRIC_OPTIONS = [
   { value: 'drinks', label: 'Drinks' },
@@ -13,6 +13,12 @@ export const metricFormat: Record<Metric, (value: number) => string> = {
   spend: (v) => formatMoneyTotal(v),
 };
 
-export function metricTotal(t: Totals, metric: Metric): string {
-  return metricFormat[metric]({ drinks: t.drinks, caffeine: t.caffeineMg, spend: t.spend }[metric]);
+export const metricTotal = (t: Totals, metric: Metric): string => metricFormat[metric](totalOf(t, metric));
+
+/** "3 drinks more than", "40 kr less than" or "as many as". States a difference without judging it. */
+export function differencePhrase(now: number, then: number, metric: Metric): string {
+  const difference = metric === 'spend' ? Math.round((now - then) * 100) / 100 : Math.round(now - then);
+  if (difference === 0) return metric === 'drinks' ? 'as many as' : 'as much as';
+  const amount = metricFormat[metric](Math.abs(difference));
+  return `${amount} ${difference > 0 ? 'more' : metric === 'drinks' ? 'fewer' : 'less'} than`;
 }
