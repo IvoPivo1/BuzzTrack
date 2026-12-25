@@ -72,7 +72,8 @@ Design and architecture choices are explained in [docs/decisions.md](docs/decisi
 
 ## Status
 
-Phase 4 of 6, the Energy Collection. Advanced statistics and the yearly recap (Phase 5) come next.
+Phase 5 of 6, advanced statistics and the yearly Wrapped. Testing, polish and store builds (Phase 6)
+come next.
 
 BuzzTrack is not affiliated with any drink brand. Brand names are used only to
 identify products, and the can pictures are our own illustrations. Caffeine values

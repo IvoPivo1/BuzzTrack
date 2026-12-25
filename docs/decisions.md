@@ -65,6 +65,26 @@ for every drink, and a filter that misses some would mislead.
 **Averages start at the first logged drink**, not at the start of the period. Weekly and
 monthly averages appear only after 7 and 28 days.
 
+**A running period is compared with the same days of the one before**, never with a whole week, month
+or year. When the log doesn't reach back that far, there is no comparison.
+
+**The Wrapped is worked out from the log and not stored.** Every year is therefore always there, also
+on a new phone, and correcting a drink corrects its recap. Only the catalogue percentage of an old
+year can change, because the catalogue grows. Someone who wants to keep a recap as it was saves the
+picture.
+
+**The Wrapped never fills a gap.** It needs three drinks. A slide without figures is left out, a tie is
+told as a tie, and there is no favourite when nothing was repeated. Sample and real drinks never mix
+in it, and a sample says so on every slide and on the picture.
+
+**The Wrapped shows caffeine, it doesn't celebrate it.** No records, ranks or praise for more.
+
+**The Wrapped moves by itself only for those who want that.** It waits for people who use a screen
+reader or prefer less motion, and everyone can pause it.
+
+**The recap picture is made on the phone** from the poster on the last slide, and handed to the
+phone's own share sheet. Nothing is uploaded. Saving asks only for permission to add photos.
+
 **The caffeine level stops at 400 mg**, the daily amount EFSA finds no concern for
 healthy adults (Scientific Opinion on the safety of caffeine, 2015). It is the user's own
 marker, and the app says so. Nothing rewards drinking more.

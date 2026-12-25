@@ -5,31 +5,45 @@ import { View } from 'react-native';
 import { BarChart } from '@/components/charts/BarChart';
 import { ShareBars } from '@/components/charts/ShareBars';
 import { Card } from '@/components/ui/Card';
+import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PeriodStepper } from '@/components/ui/PeriodStepper';
 import { Screen } from '@/components/ui/Screen';
 import { Section } from '@/components/ui/Section';
 import { Segmented } from '@/components/ui/Segmented';
 import { StatRow } from '@/components/ui/StatRow';
 import { StatTile } from '@/components/ui/StatTile';
 import { Text } from '@/components/ui/Text';
-import { daysInclusive } from '@/domain/dates';
+import { daysInclusive, yearOf } from '@/domain/dates';
 import { formatMg, formatMoney, formatMoneyTotal, formatNumber, formatVolume, plural } from '@/domain/format';
 import {
-  activeDays, averages, buckets, byWeekday, firstDate, inRange, mostActiveMonth, peak, priciest,
-  rankBrands, rankProducts, resolveRange, totals, type Metric, type RangeKey,
+  activeDays, averages, buckets, byWeekday, firstDate, groupsFor, inRange, mostActiveMonth, peak, periodTitle, previousRange,
+  priciest, rankBrands, rankProducts, resolveRange, totalOf, totals, type Group, type Metric, type RangeKey, type Ranked,
 } from '@/domain/stats';
-import { METRIC_OPTIONS, metricFormat, metricTotal } from '@/features/metrics';
+import { differencePhrase, METRIC_OPTIONS, metricFormat, metricTotal } from '@/features/metrics';
+import { WrappedBanner } from '@/features/wrapped/WrappedBanner';
 import { useAppData } from '@/state/AppData';
 import { useToday } from '@/state/useToday';
 import { space } from '@/theme/tokens';
 
 const RANGES = [
-  { value: 'week', label: 'Week', phrase: 'this week' },
-  { value: 'month', label: 'Month', phrase: 'this month' },
-  { value: 'sixMonths', label: '6 mo', phrase: 'in the last six months' },
-  { value: 'year', label: 'Year', phrase: 'this year' },
-  { value: 'all', label: 'All', phrase: 'in total' },
-] as const satisfies readonly { value: RangeKey; label: string; phrase: string }[];
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'sixMonths', label: '6 mo' },
+  { value: 'year', label: 'Year' },
+  { value: 'all', label: 'All' },
+] as const satisfies readonly { value: RangeKey; label: string }[];
+
+const GROUP_LABEL: Record<Group, string> = { day: 'By day', week: 'By week', month: 'By month', year: 'By year' };
+
+/** What the period before is called while the current one is still running, and once it is over. */
+const BEFORE: Record<RangeKey, { running: string; over: string }> = {
+  week: { running: 'the same days last week', over: 'the week before' },
+  month: { running: 'the same days last month', over: 'the month before' },
+  sixMonths: { running: 'the same stretch of the six months before', over: 'the six months before' },
+  year: { running: 'the same time last year', over: 'the year before' },
+  all: { running: '', over: '' },
+};
 
 const isRange = (value: unknown): value is RangeKey => RANGES.some((r) => r.value === value);
 
@@ -39,28 +53,47 @@ export default function Statistics() {
   const { entries } = useAppData();
   const [metric, setMetric] = useState<Metric>('drinks');
   const range: RangeKey = isRange(params.range) ? params.range : 'month';
-  const setRange = (value: RangeKey) => router.setParams({ range: value });
+  const [back, setBack] = useState(0);
+  const [group, setGroup] = useState<Group | null>(null);
+  const setRange = (value: RangeKey) => {
+    setBack(0);
+    setGroup(null);
+    router.setParams({ range: value });
+  };
 
   const stats = useMemo(() => {
-    const period = resolveRange(range, today, entries);
+    const period = resolveRange(range, today, entries, back);
     const selected = inRange(entries, period);
     const sum = totals(selected);
-    const days = activeDays(period, firstDate(entries));
+    const first = firstDate(entries);
+    const days = activeDays(period, first);
+    const before = previousRange(range, today, entries, back);
     return {
       selected, sum, days,
       average: averages(sum, days),
-      brands: rankBrands(selected),
-      products: rankProducts(selected),
+      previous: before && totals(inRange(entries, before)),
       weekdays: byWeekday(selected),
       month: mostActiveMonth(selected),
       priciest: priciest(selected),
       periodDays: daysInclusive(period.from, period.to),
+      canGoBack: range !== 'all' && first !== null && first < period.from,
     };
-  }, [entries, range, today]);
+  }, [entries, range, today, back]);
+  const brands = useMemo(() => rankBrands(stats.selected, metric), [stats, metric]);
+  const products = useMemo(() => rankProducts(stats.selected, metric), [stats, metric]);
+  const thisYear = useMemo(() => {
+    const selected = inRange(entries, resolveRange('year', today, entries));
+    return { totals: totals(selected), cans: rankProducts(selected).map((p) => p.sample) };
+  }, [entries, today]);
 
-  const { sum, average, brands, products, weekdays } = stats;
-  const phrase = RANGES.find((r) => r.value === range)?.phrase ?? '';
+  const { sum, average, weekdays } = stats;
+  const title = periodTitle(range, today, entries, back);
+  const groups = groupsFor(range, today, entries);
+  const by = group !== null && groups.includes(group) ? group : groups[0];
+  const chart = buckets(range, metric, entries, today, { back, group: by });
   const topDay = peak(weekdays);
+  const amount = (item: Ranked) =>
+    metric === 'drinks' ? plural(item.count, 'drink') : `${metricFormat[metric](item.value)}, ${plural(item.count, 'drink')}`;
   // Weekly and monthly averages from a few days of data would be guesses.
   const enoughForWeeks = stats.days >= 7;
   const enoughForMonths = stats.days >= 28;
@@ -69,10 +102,17 @@ export default function Statistics() {
   return (
     <Screen title="Statistics" tabbed>
       <Segmented label="Period" options={RANGES} value={range} onChange={setRange} />
+      {range !== 'all' ? (
+        <PeriodStepper
+          title={title}
+          onEarlier={stats.canGoBack ? () => setBack(back + 1) : undefined}
+          onLater={back > 0 ? () => setBack(back - 1) : undefined}
+        />
+      ) : null}
       {sum.drinks === 0 ? (
         <EmptyState
-          title={`No drinks ${phrase}`}
-          message="Log a drink, or choose a longer period above."
+          title="No drinks here"
+          message={stats.canGoBack ? 'Nothing was logged in this period. Step back, or choose a longer one above.' : 'Log a drink, or choose a longer period above.'}
           action={{ label: 'Log a drink', onPress: () => router.push('/log') }}
         />
       ) : (
@@ -80,12 +120,25 @@ export default function Statistics() {
           <Card>
             <Segmented label="Show" options={METRIC_OPTIONS} value={metric} onChange={setMetric} />
             <BarChart
-              key={`${range}-${metric}`}
-              buckets={buckets(range, metric, entries, today)}
+              key={`${range}-${back}-${by}-${metric}`}
+              buckets={chart}
               format={metricFormat[metric]}
-              summary={{ value: metricTotal(sum, metric), label: `${METRIC_OPTIONS.find((m) => m.value === metric)?.label} ${phrase}` }}
+              summary={{ value: metricTotal(sum, metric), label: title }}
               height={176}
             />
+            {groups.length > 1 ? (
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
+                {groups.map((g) => (
+                  <Chip key={g} label={GROUP_LABEL[g]} selected={g === by} onPress={() => setGroup(g)} />
+                ))}
+              </View>
+            ) : null}
+            {stats.previous ? (
+              <Text variant="small" tone="textMuted">
+                That is {differencePhrase(totalOf(sum, metric), totalOf(stats.previous, metric), metric)}{' '}
+                {back === 0 ? BEFORE[range].running : BEFORE[range].over}, {metricTotal(stats.previous, metric)}.
+              </Text>
+            ) : null}
           </Card>
 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
@@ -103,23 +156,31 @@ export default function Statistics() {
             />
           </View>
 
-          <Section title="Brands">
-            <Card>
-              <ShareBars items={brands} detail={(b) => `${plural(b.count, 'drink')}, ${formatMoneyTotal(b.spend)}`} />
-            </Card>
-          </Section>
-
-          <Section title="Drinks">
-            <Card>
-              <ShareBars items={products} detail={(p) => `${p.sample.brand}, ${plural(p.count, 'drink')}`} />
-            </Card>
-          </Section>
+          {brands.length > 0 ? (
+            <>
+              <Section title={{ drinks: 'Brands', caffeine: 'Caffeine by brand', spend: 'Spending by brand' }[metric]}>
+                <Card>
+                  <ShareBars key={`${range}-${back}-${metric}`} items={brands} detail={amount} noun={{ one: 'brand', many: 'brands' }} />
+                </Card>
+              </Section>
+              <Section title={{ drinks: 'Drinks', caffeine: 'Caffeine by drink', spend: 'Spending by drink' }[metric]}>
+                <Card>
+                  <ShareBars
+                    key={`${range}-${back}-${metric}`}
+                    items={products}
+                    detail={(p) => `${p.sample.brand}, ${amount(p)}`}
+                    noun={{ one: 'drink', many: 'drinks' }}
+                  />
+                </Card>
+              </Section>
+            </>
+          ) : null}
 
           {enoughForWeeks ? (
             <Section title="Days of the week">
               <Card>
                 <BarChart
-                  key={range}
+                  key={`${range}-${back}`}
                   buckets={weekdays}
                   format={metricFormat.drinks}
                   summary={{ value: topDay?.title ?? '', label: 'Your most active day' }}
@@ -149,6 +210,11 @@ export default function Statistics() {
           </Section>
         </>
       )}
+      {entries.length > 0 ? (
+        <Section title="Your years" action={{ label: 'Compare years', onPress: () => router.push('/compare') }}>
+          <WrappedBanner year={yearOf(today)} totals={thisYear.totals} cans={thisYear.cans} />
+        </Section>
+      ) : null}
     </Screen>
   );
 }

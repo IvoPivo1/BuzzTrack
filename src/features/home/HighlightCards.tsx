@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Can } from '@/components/drinks/Can';
-import { Icon } from '@/components/ui/Icon';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { completion, type CollectionSummary } from '@/domain/collection';
-import { formatVolume, plural } from '@/domain/format';
+import { plural } from '@/domain/format';
 import type { Ranked, Totals } from '@/domain/stats';
+import type { ProductSnapshot } from '@/domain/types';
+import { WrappedBanner } from '@/features/wrapped/WrappedBanner';
 import { brand, onBrand, radius, space } from '@/theme/tokens';
 
 interface Props {
@@ -16,9 +17,10 @@ interface Props {
   collection: CollectionSummary;
   year: string;
   yearTotals: Totals;
+  yearCans: readonly ProductSnapshot[];
 }
 
-export function HighlightCards({ favourite, collection, year, yearTotals }: Props) {
+export function HighlightCards({ favourite, collection, year, yearTotals, yearCans }: Props) {
   const { discovered, catalogueSize } = collection;
   return (
     <View style={{ gap: space.md }}>
@@ -62,24 +64,7 @@ export function HighlightCards({ favourite, collection, year, yearTotals }: Prop
           </View>
         </Tappable>
       </View>
-      <Tappable
-        hitSlop={0}
-        accessibilityLabel={`${year} so far, ${plural(yearTotals.drinks, 'drink')}. Open this year's statistics`}
-        onPress={() => router.navigate({ pathname: '/statistics', params: { range: 'year' } })}
-        style={[styles.year, { backgroundColor: '#7443EC' }]}>
-        <View style={{ flex: 1 }}>
-          <Text variant="label" color="#FFFFFF">
-            {year} so far
-          </Text>
-          <Text variant="title" color="#FFFFFF">
-            {plural(yearTotals.drinks, 'drink')}
-          </Text>
-          <Text variant="label" color="#FFFFFF">
-            {formatVolume(yearTotals.volumeMl)} in total
-          </Text>
-        </View>
-        <Icon name="chevron-forward" color="#FFFFFF" />
-      </Tappable>
+      <WrappedBanner year={year} totals={yearTotals} cans={yearCans} />
     </View>
   );
 }
@@ -88,5 +73,4 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.md },
   card: { flex: 1, minHeight: 176, borderRadius: radius.card, padding: space.lg, gap: 2, overflow: 'hidden' },
   can: { position: 'absolute', right: 14, bottom: -44, transform: [{ rotate: '14deg' }] },
-  year: { borderRadius: radius.card, padding: space.xl, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

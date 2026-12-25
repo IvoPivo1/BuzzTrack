@@ -37,9 +37,11 @@ export default function Home() {
   const summary = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
     const recent = entries.slice(0, 40);
+    const year = inRange(entries, resolveRange('year', today, entries));
     return {
       today: totals(inRange(entries, { from: today, to: today })),
-      year: totals(inRange(entries, resolveRange('year', today, entries))),
+      year: totals(year),
+      yearCans: rankProducts(year).slice(0, 3).map((p) => p.sample),
       favourite: rankBrands(entries)[0],
       collection: summariseCollection(entries, catalogue),
       usual: rankProducts(recent).flatMap((r) => byId.get(r.key) ?? []).slice(0, 8),
@@ -77,6 +79,7 @@ export default function Home() {
                 collection={summary.collection}
                 year={yearOf(today)}
                 yearTotals={summary.year}
+                yearCans={summary.yearCans}
               />
               <Section title="Latest drinks" action={{ label: 'All history', onPress: () => router.navigate('/history') }}>
                 <View style={{ gap: space.sm }}>

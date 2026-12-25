@@ -13,6 +13,7 @@
     },
     "android": {
       "package": "com.buzztrack.app",
+      "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
       "adaptiveIcon": {
         "backgroundColor": "#C6F36A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -50,6 +51,14 @@
           "photosPermission": "BuzzTrack recognises a drink in the photo you choose.",
           "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "BuzzTrack recognises a drink in the photo you choose.",
+          "savePhotosPermission": "BuzzTrack saves your yearly recap to your photos when you ask it to.",
+          "granularPermissions": []
         }
       ]
     ],

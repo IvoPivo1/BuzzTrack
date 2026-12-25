@@ -1,9 +1,15 @@
+export interface BarSeries {
+  values: readonly number[];
+  color: string;
+  /** The same colour, stepped back, while another bar is picked. */
+  quietColor: string;
+}
+
 export interface BarPlotProps {
-  bars: readonly number[];
+  /** One set of bars, or two that stand side by side. All of the same length. */
+  series: readonly BarSeries[];
   max: number;
   width: number;
   height: number;
-  color: string;
-  quietColor: string;
   selected: number | null;
 }

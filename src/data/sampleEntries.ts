@@ -36,7 +36,7 @@ const HABITS: readonly (readonly [string, number])[] = [
 
 const SLOTS = ['07:40', '09:15', '10:30', '12:50', '14:20', '15:45', '17:10'];
 const NOTES = ['Before the gym', 'Long drive', 'Exam week', 'Shared with a friend', 'Two for one'];
-export const SAMPLE_DAYS = 235;
+export const SAMPLE_DAYS = 560;
 
 export function createSampleEntries(catalogue: readonly Product[], today: string, nowTime: string): DrinkEntry[] {
   const random = mulberry32(2026);
