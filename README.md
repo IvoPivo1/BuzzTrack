@@ -1,4 +1,4 @@
-# BuzzDex
+# Buzzotek
 
 An energy drink tracker that is also a collection game. Log what you drink, see
 caffeine and spending add up, and fill a shelf with every can you try.
@@ -77,7 +77,7 @@ npx eas-cli@latest submit --platform ios
 ```
 
 The texts, privacy answers and age answers for both stores are in [docs/store-listing.md](docs/store-listing.md).
-The app ids `com.buzzdex.app` in `app.json` can't be changed after the first release.
+The app ids `com.buzzotek.app` in `app.json` can't be changed after the first release.
 
 ## Web version
 
@@ -109,7 +109,7 @@ Design and architecture choices are explained in [docs/decisions.md](docs/decisi
 Phase 6 of 6. The app is complete and set up for store builds. Before a public release: an own email
 service, tests on real iPhones and Android phones, and the caffeine check below.
 
-BuzzDex is not affiliated with any drink brand. Brand names are used only to
+Buzzotek is not affiliated with any drink brand. Brand names are used only to
 identify products, and the can pictures are our own illustrations. Caffeine values
 come from the sources named in `src/data/catalogue.ts` and need a check against the
 manufacturers' labels before a public release.

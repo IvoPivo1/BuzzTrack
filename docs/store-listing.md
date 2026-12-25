@@ -5,7 +5,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 
 ## Texts
 
-**Name** (30): BuzzDex: Energy Drink Tracker
+**Name** (30): Buzzotek: Energy Drink Tracker
 
 **Subtitle, App Store** (30): Track, collect and look back
 
@@ -15,7 +15,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 
 **Description** (4000):
 
-> What did you drink this week, how much caffeine was in it, and what did it cost? BuzzDex knows, and makes a game out of trying something new.
+> What did you drink this week, how much caffeine was in it, and what did it cost? Buzzotek knows, and makes a game out of trying something new.
 >
 > LOG IN SECONDS
 > Photograph a can and confirm what the scanner recognised, or pick it from the list. Size, caffeine and price are filled in, and you can change them.
@@ -34,9 +34,9 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 >
 > The scanner needs a free account and has a daily limit. It can be wrong, so you always confirm.
 >
-> BuzzDex is not medical advice. Caffeine values can differ between countries, so check the can. Energy drinks are not suitable for children or during pregnancy, and people sensitive to caffeine should be careful.
+> Buzzotek is not medical advice. Caffeine values can differ between countries, so check the can. Energy drinks are not suitable for children or during pregnancy, and people sensitive to caffeine should be careful.
 >
-> BuzzDex is independent and not affiliated with any drink brand. Brand names only identify products.
+> Buzzotek is independent and not affiliated with any drink brand. Brand names only identify products.
 
 **Category**: Food & Drink (second choice on the App Store: Lifestyle). Not Medical or Health & Fitness, because the app gives no health advice.
 
@@ -68,6 +68,6 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 
 ## For the reviewers
 
-> BuzzDex works without an account: open it and choose "Start fresh", then the round button or the list. The scanner needs an account. Test account: (email and password of an account made for review). Every result is confirmed by the user. To delete the account: Profile > Delete my account.
+> Buzzotek works without an account: open it and choose "Start fresh", then the round button or the list. The scanner needs an account. Test account: (email and password of an account made for review). Every result is confirmed by the user. To delete the account: Profile > Delete my account.
 
 Make the review account in the app shortly before submitting. Don't write its password here, because this repository is public.
