@@ -1,0 +1,126 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { ProductRow } from '@/components/drinks/ProductRow';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Field } from '@/components/ui/Field';
+import { IconButton } from '@/components/ui/IconButton';
+import { Screen } from '@/components/ui/Screen';
+import { Section } from '@/components/ui/Section';
+import { Segmented } from '@/components/ui/Segmented';
+import { Text } from '@/components/ui/Text';
+import { formatMg } from '@/domain/format';
+import { MAX_CAFFEINE_REFERENCE_MG, MIN_CAFFEINE_REFERENCE_MG, type ThemePreference } from '@/domain/types';
+import { goBack } from '@/navigation';
+import { useAppData } from '@/state/AppData';
+import { useToast } from '@/state/Toast';
+import { haptics } from '@/theme/haptics';
+import { space } from '@/theme/tokens';
+
+const STEP = 25;
+const THEMES = [
+  { value: 'system', label: 'Same as phone' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+] as const satisfies readonly { value: ThemePreference; label: string }[];
+
+export default function Profile() {
+  const {
+    preferences, updatePreferences, customProducts, hasSampleData, loadSampleData, clearSampleData, deleteAllData,
+  } = useAppData();
+  const { showToast } = useToast();
+  const [asking, setAsking] = useState(false);
+  const [name, setName] = useState(preferences.displayName);
+  const level = preferences.caffeineReferenceMg;
+
+  const setLevel = (mg: number) => {
+    haptics.tap();
+    updatePreferences({ caffeineReferenceMg: mg });
+  };
+
+  return (
+    <Screen title="Profile" action={<IconButton icon="close" label="Close" onPress={goBack} />}>
+      <Field
+        label="Your name"
+        placeholder="Optional"
+        value={name}
+        onChangeText={setName}
+        onEndEditing={() => updatePreferences({ displayName: name.trim() })}
+        onBlur={() => updatePreferences({ displayName: name.trim() })}
+        maxLength={24}
+        autoComplete="given-name"
+      />
+
+      <Section title="Your caffeine level">
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <IconButton icon="remove" label="Lower" disabled={level <= MIN_CAFFEINE_REFERENCE_MG} onPress={() => setLevel(level - STEP)} />
+            <View accessible accessibilityLiveRegion="polite" style={{ alignItems: 'center' }}>
+              <Text variant="figure">{formatMg(level)}</Text>
+              <Text variant="small" tone="textMuted">
+                a day fills the can on Home
+              </Text>
+            </View>
+            <IconButton icon="add" label="Higher" disabled={level >= MAX_CAFFEINE_REFERENCE_MG} onPress={() => setLevel(level + STEP)} />
+          </View>
+        </Card>
+        <Text variant="small" tone="textMuted">
+          This is your own marker, not medical advice. It stops at {formatMg(MAX_CAFFEINE_REFERENCE_MG)} because the European Food
+          Safety Authority finds that amount a day no concern for healthy adults. The figure is lower during pregnancy and for
+          children and teenagers.
+        </Text>
+      </Section>
+
+      <Section title="Appearance">
+        <Segmented label="Appearance" options={THEMES} value={preferences.theme} onChange={(theme) => updatePreferences({ theme })} />
+      </Section>
+
+      <Section title="Drinks you added">
+        <View style={{ gap: space.sm }}>
+          {customProducts.length === 0 ? (
+            <Text tone="textMuted">Drinks missing from the catalogue go here once you add them.</Text>
+          ) : (
+            customProducts.map((p) => (
+              <ProductRow key={p.id} product={p} onPress={() => router.push({ pathname: '/my-drink', params: { id: p.id } })} />
+            ))
+          )}
+          <Button label="Add a drink" kind="secondary" icon="add" onPress={() => router.push('/my-drink')} />
+        </View>
+      </Section>
+
+      <Section title="Your data">
+        <Text tone="textMuted">Everything is stored on this phone only. Deleting the app deletes your drinks too.</Text>
+        <View style={{ gap: space.sm }}>
+          <Button
+            label={hasSampleData ? 'Remove sample drinks' : 'Add sample drinks'}
+            kind="secondary"
+            onPress={() => {
+              if (hasSampleData) clearSampleData();
+              else loadSampleData();
+              showToast({ text: hasSampleData ? 'Sample drinks removed' : 'Sample drinks added' });
+            }}
+          />
+          <Button label="Delete all my data" kind="danger" onPress={() => setAsking(true)} />
+        </View>
+      </Section>
+
+      <ConfirmDialog
+        visible={asking}
+        title="Delete all your data?"
+        message="Every drink, every drink you added and your settings will be erased from this phone. This can't be undone."
+        confirmLabel="Delete everything"
+        onCancel={() => setAsking(false)}
+        onConfirm={() => {
+          setAsking(false);
+          deleteAllData();
+          setName('');
+          haptics.warn();
+          showToast({ text: 'All data deleted' });
+        }}
+      />
+    </Screen>
+  );
+}

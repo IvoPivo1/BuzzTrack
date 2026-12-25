@@ -1,0 +1,110 @@
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Logo } from '@/components/brand/Logo';
+import { FillCan } from '@/components/drinks/FillCan';
+import { IconButton } from '@/components/ui/IconButton';
+import { Text } from '@/components/ui/Text';
+import { formatMg, formatMoney, formatVolume } from '@/domain/format';
+import type { Totals } from '@/domain/stats';
+import { brand, gutter, maxContentWidth, onBrand, radius, space } from '@/theme/tokens';
+
+interface Props {
+  today: Totals;
+  referenceMg: number;
+  name: string;
+}
+
+const CAN = 236;
+
+export function TodayHero({ today, referenceMg, name }: Props) {
+  const insets = useSafeAreaInsets();
+  const over = today.caffeineMg > referenceMg;
+  const unknown = today.unknownCaffeine;
+  // With a value missing, "below your level" could be false, so it isn't claimed.
+  const status = over
+    ? `${formatMg(today.caffeineMg - referenceMg)} over your level`
+    : unknown > 0
+      ? `${unknown} without a caffeine value`
+      : `${formatMg(referenceMg - today.caffeineMg)} below your level`;
+
+  return (
+    <View style={[styles.field, { paddingTop: insets.top + space.md }]}>
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <Logo color={onBrand} bolt={brand.lime} />
+          <IconButton icon="person" label="Profile and settings" onPress={() => router.push('/profile')} background={onBrand} color={brand.lime} />
+        </View>
+
+        <View style={styles.main}>
+          <View style={styles.words}>
+            <Text variant="heading" color={onBrand}>
+              {name ? `Today, ${name}` : 'Today'}
+            </Text>
+            <View accessible accessibilityLabel={`${today.drinks} ${today.drinks === 1 ? 'drink' : 'drinks'} today`}>
+              <Text variant="hero" color={onBrand} numberOfLines={1}>
+                {today.drinks}
+              </Text>
+              <Text variant="heading" color={onBrand} style={{ marginTop: -8 }}>
+                {today.drinks === 1 ? 'drink' : 'drinks'}
+              </Text>
+            </View>
+            <View style={styles.caffeine}>
+              <Text variant="strong" color={onBrand}>
+                {unknown > 0 ? 'At least ' : ''}
+                {formatMg(today.caffeineMg)} caffeine
+              </Text>
+              <Text variant="small" color={onBrand}>
+                {status}
+              </Text>
+            </View>
+          </View>
+          <View
+            accessible
+            accessibilityRole="progressbar"
+            accessibilityLabel="Caffeine today compared with your own level"
+            accessibilityValue={{ min: 0, max: referenceMg, now: Math.min(referenceMg, Math.round(today.caffeineMg)) }}
+            style={styles.can}>
+            <FillCan level={today.caffeineMg / referenceMg} height={CAN} liquid={over ? brand.orange : brand.purple} shell="#E9FBC4" outline={onBrand} />
+          </View>
+        </View>
+
+        <View style={styles.figures}>
+          <Figure value={formatVolume(today.volumeMl)} label="volume" />
+          <Figure
+            value={formatMoney(today.spend)}
+            label={today.unknownPrice > 0 ? `spent, ${today.unknownPrice} unpriced` : 'spent'}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <View accessible style={{ flex: 1 }}>
+      <Text variant="heading" color={onBrand} numberOfLines={1}>
+        {value}
+      </Text>
+      <Text variant="small" color={onBrand}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    backgroundColor: brand.lime, borderBottomLeftRadius: radius.field, borderBottomRightRadius: radius.field,
+    paddingHorizontal: gutter, paddingBottom: space.xl,
+  },
+  content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.lg },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  main: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  words: { flex: 1, justifyContent: 'space-between', paddingVertical: space.sm },
+  caffeine: { gap: 2 },
+  can: { transform: [{ rotate: '7deg' }], marginRight: space.lg },
+  figures: { flexDirection: 'row', gap: space.lg },
+});
