@@ -56,8 +56,32 @@ marker, and the app says so. Nothing rewards drinking more.
 **Cans are illustrations.** Brand photos need a licence. `imageUrl` on a product replaces
 the drawing as soon as one exists.
 
-**The centre button logs by hand.** It becomes Scan when the camera arrives in Phase 3,
-with this list as the fallback.
+**The AI suggests, the user decides.** A scan always ends on a confirmation screen, with
+other likely products and the full list one tap away. Logging by hand never needs the camera,
+a connection or an account.
+
+**The AI never supplies caffeine.** It is not asked for it. It picks from the catalogue, and the
+values come from there. A size printed on the can rescales them, a size judged by eye is ignored.
+A drink outside the catalogue becomes the user's own product, and they type in the caffeine.
+
+**Scanning goes through our server** (`supabase/functions/scan-drink`), because the AI key
+must not be inside the app. Only `recognise.ts` knows the provider, OpenAI.
+`SCAN_MODEL` switches the model without a deploy.
+
+**Every scan costs money, so scans need an account and have daily limits:** 40 per user and 300
+in total, set in `scan-drink/index.ts`. The database counts them, one at a time, in a table that
+deleting scans or an account doesn't reset.
+
+**Photos are not stored.** The phone shrinks them, the function passes them on and forgets
+them. OpenAI is told not to store them either, but may keep its abuse logs for up to 30 days.
+The scanner tells the user where the photo goes.
+
+**What the AI saw is stored apart from what the user logged.** `drink_scans.result` can't be
+changed by the app; `confirmed_product_id` is what they logged. Together they show how often
+the AI is right, and on which cans it isn't.
+
+**The whole catalogue is sent with each scan.** That is the most accurate way and cheap with a
+few hundred products. With thousands, ask for the brand first and send only its products.
 
 **`victory-native` is held at 42.** From version 43 it needs a Skia package that Expo Go
 does not include. Expo SDK 58 bundles `@shopify/react-native-skia` 2.14. On the web, Skia

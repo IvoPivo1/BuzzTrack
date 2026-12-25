@@ -32,16 +32,21 @@ const text = (n: number | null | undefined) => (n == null ? '' : String(n));
 
 /** Create or edit a drink that is missing from the catalogue. */
 export default function MyDrink() {
-  const params = useLocalSearchParams<{ id?: string; name?: string; log?: string }>();
+  const params = useLocalSearchParams<{
+    id?: string; log?: string;
+    /** What is already known about a new drink, from a search or a scan. */
+    brand?: string; name?: string; flavour?: string; volume?: string;
+    scan?: string;
+  }>();
   const theme = useTheme();
   const { customProducts, saveCustomProduct, deleteCustomProduct } = useAppData();
   const { showToast } = useToast();
   const existing = customProducts.find((p) => p.id === params.id);
 
-  const [brand, setBrand] = useState(existing?.brand ?? '');
-  const [name, setName] = useState(existing?.name ?? params.name ?? '');
-  const [flavour, setFlavour] = useState(existing?.flavour ?? '');
-  const [volume, setVolume] = useState(existing ? text(existing.volumeMl) : '500');
+  const [brand, setBrand] = useState(existing?.brand ?? params.brand?.slice(0, 40) ?? '');
+  const [name, setName] = useState(existing?.name ?? params.name?.slice(0, 50) ?? '');
+  const [flavour, setFlavour] = useState(existing?.flavour ?? params.flavour?.slice(0, 50) ?? '');
+  const [volume, setVolume] = useState(existing ? text(existing.volumeMl) : params.volume || '500');
   const [caffeine, setCaffeine] = useState(text(existing?.caffeineMg));
   const [price, setPrice] = useState(priceText(existing?.defaultPriceSek ?? null));
   const [art, setArt] = useState<CanArt>(existing?.art ?? COLOURS[0]);
@@ -76,7 +81,7 @@ export default function MyDrink() {
     };
     saveCustomProduct(product);
     if (params.log === '1') {
-      router.replace({ pathname: '/log/[productId]', params: { productId: product.id } });
+      router.replace({ pathname: '/log/[productId]', params: { productId: product.id, scan: params.scan, sure: '1' } });
     } else {
       showToast({ text: `Saved ${product.name}` });
       goBack();
@@ -95,7 +100,7 @@ export default function MyDrink() {
             <Field label="Volume" unit="ml" keyboardType="decimal-pad" value={volume} onChangeText={setVolume} error={errors.volume} />
           </View>
           <View style={styles.half}>
-            <Field label="Caffeine" unit="mg" keyboardType="decimal-pad" value={caffeine} onChangeText={setCaffeine} error={errors.caffeine} hint="Per can" />
+            <Field label="Caffeine" unit="mg" keyboardType="decimal-pad" value={caffeine} onChangeText={setCaffeine} error={errors.caffeine} hint={params.scan ? "Per can. The scanner doesn't read this" : 'Per can'} />
           </View>
         </View>
         <Field label="Usual price" unit="kr" placeholder="Optional" keyboardType="decimal-pad" value={price} onChangeText={setPrice} error={errors.price} />

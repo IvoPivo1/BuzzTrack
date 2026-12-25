@@ -17,6 +17,9 @@ export function scaleCaffeine(p: Pick<Product, 'caffeineMg' | 'volumeMl'>, volum
 
 const normalise = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
+/** Lower case, without accents and punctuation, for comparing names. */
+export const wordsOf = (s: string) => normalise(s).split(/[^a-z0-9]+/).filter(Boolean);
+
 const haystacks = new WeakMap<Product, string>();
 
 /** Every word must match somewhere in the brand, name or flavour. Ignores accents, so "limon" finds Limón. */

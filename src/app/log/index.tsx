@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { confirmScan } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
@@ -13,17 +14,20 @@ import { Sheet } from '@/components/ui/Sheet';
 import { searchProducts } from '@/domain/products';
 import type { Product } from '@/domain/types';
 import { useLogDrink } from '@/features/useLogDrink';
-import { goBack } from '@/navigation';
+import { closeSheets, goBack } from '@/navigation';
 import { useAppData } from '@/state/AppData';
 import { gutter, space } from '@/theme/tokens';
 
-/** Pick a drink to log. With `replace`, picks the product for an existing entry instead. */
+/**
+ * Pick a drink to log. With `replace`, picks the product for an existing entry instead.
+ * With `scan`, corrects what the camera saw.
+ */
 export default function LogDrink() {
-  const { replace } = useLocalSearchParams<{ replace?: string }>();
+  const { replace, scan, query: start } = useLocalSearchParams<{ replace?: string; scan?: string; query?: string }>();
   const { products, entries, updateEntry } = useAppData();
   const insets = useSafeAreaInsets();
   const log = useLogDrink();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(start ?? '');
   const [brand, setBrand] = useState<string | null>(null);
   const search = useDeferredValue(query);
 
@@ -42,12 +46,12 @@ export default function LogDrink() {
   }, [products, entries]);
   const results = useMemo(() => searchProducts(ordered, search, brand), [ordered, search, brand]);
 
-  const addOwn = () => router.push({ pathname: '/my-drink', params: { name: query.trim(), log: replace ? '' : '1' } });
+  const addOwn = () => router.push({ pathname: '/my-drink', params: { name: query.trim(), log: replace ? '' : '1', scan } });
 
   const choose = (product: Product) => {
     const entry = replace ? entries.find((e) => e.id === replace) : undefined;
     if (!entry) {
-      router.push({ pathname: '/log/[productId]', params: { productId: product.id } });
+      router.push({ pathname: '/log/[productId]', params: { productId: product.id, scan, sure: '1' } });
       return;
     }
     const { localDate, localTime, price, note } = entry;
@@ -86,7 +90,8 @@ export default function LogDrink() {
                 ? undefined
                 : (p) => {
                     log(p);
-                    goBack();
+                    if (scan) confirmScan(scan, p.id);
+                    closeSheets();
                   }
             }
           />

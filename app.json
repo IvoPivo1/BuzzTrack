@@ -34,6 +34,23 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BuzzTrack recognises a drink in the photo you choose.",
+          "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {
