@@ -10,7 +10,7 @@ import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface Props {
-  friend: Friend;
+  friend: Pick<Friend, 'name' | 'avatar'>;
   detail: string;
   /** Opens the friend. Left out while there is nothing to open. */
   onPress?: () => void;

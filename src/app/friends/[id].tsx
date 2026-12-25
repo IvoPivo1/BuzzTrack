@@ -16,6 +16,7 @@ import { plural } from '@/domain/format';
 import { friendName } from '@/domain/friends';
 import type { Product } from '@/domain/types';
 import { FriendCan } from '@/features/friends/FriendCan';
+import { ReportButton } from '@/features/friends/ReportButton';
 import { PROBLEM_TEXT, useOnline } from '@/features/friends/useOnline';
 import { Avatar } from '@/features/profile/Avatar';
 import { goBack } from '@/navigation';
@@ -132,7 +133,10 @@ function FriendCans({ id }: { id: string }) {
         </>
       )}
 
-      <Button label="Remove friend" kind="danger" disabled={busy} onPress={() => setAsking(true)} />
+      <View style={{ gap: space.md }}>
+        <Button label="Remove friend" kind="danger" disabled={busy} onPress={() => setAsking(true)} />
+        <ReportButton person={data.friend} disabled={busy} onBlocked={goBack} />
+      </View>
       <ConfirmDialog
         visible={asking}
         title={`Remove ${name}?`}

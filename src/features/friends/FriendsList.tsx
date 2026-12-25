@@ -2,14 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { acceptFriend, listFriends, myFriendCode, removeFriend } from '@/cloud/friends';
+import { acceptFriend, listBlocked, listFriends, myFriendCode, removeFriend, unblockPerson } from '@/cloud/friends';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Section } from '@/components/ui/Section';
 import { Text } from '@/components/ui/Text';
 import { plural } from '@/domain/format';
-import { friendName, groupFriends, type Friend } from '@/domain/friends';
+import { friendName, groupFriends, type BlockedPerson, type Friend } from '@/domain/friends';
 import { useToast } from '@/state/Toast';
 import { haptics } from '@/theme/haptics';
 import { space } from '@/theme/tokens';
@@ -17,11 +17,12 @@ import { space } from '@/theme/tokens';
 import { AddFriendForm } from './AddFriendForm';
 import { FriendRow } from './FriendRow';
 import { InviteCard } from './InviteCard';
+import { ReportButton } from './ReportButton';
 import { PROBLEM_TEXT, useOnline } from './useOnline';
 
 const load = async () => {
-  const [code, friends] = await Promise.all([myFriendCode(), listFriends()]);
-  return { code, ...groupFriends(friends) };
+  const [code, friends, blocked] = await Promise.all([myFriendCode(), listFriends(), listBlocked()]);
+  return { code, blocked, ...groupFriends(friends) };
 };
 
 /** Requests, friends and ways to add more, for someone who is signed in. */
@@ -37,7 +38,7 @@ export function FriendsList({ invited }: { invited: string | null }) {
     return <EmptyState {...PROBLEM_TEXT[problem]} action={{ label: 'Try again', onPress: () => void reload() }} />;
   }
 
-  const answer = async (friend: Friend, action: () => Promise<{ text: string; detail?: string }>) => {
+  const answer = async (friend: Pick<Friend, 'id'>, action: () => Promise<{ text: string; detail?: string }>) => {
     setBusy(friend.id);
     try {
       showToast(await action());
@@ -60,6 +61,11 @@ export function FriendsList({ invited }: { invited: string | null }) {
       await removeFriend(friend.id);
       return { text };
     });
+  const unblock = (person: BlockedPerson) =>
+    answer(person, async () => {
+      await unblockPerson(person.id);
+      return { text: `${friendName(person)} is unblocked`, detail: 'You can add each other again' };
+    });
 
   return (
     <>
@@ -78,6 +84,7 @@ export function FriendsList({ invited }: { invited: string | null }) {
                   <Button label="Accept" style={{ flex: 1 }} disabled={busy !== null} onPress={() => void accept(f)} />
                   <Button label="Decline" kind="secondary" style={{ flex: 1 }} disabled={busy !== null} onPress={() => setDeclining(f)} />
                 </View>
+                <ReportButton person={f} disabled={busy !== null} onBlocked={reload} />
               </FriendRow>
             ))}
           </View>
@@ -119,6 +126,19 @@ export function FriendsList({ invited }: { invited: string | null }) {
             {data.outgoing.map((f) => (
               <FriendRow key={f.id} friend={f} detail="Hasn't answered yet">
                 <Button label="Take back" kind="secondary" disabled={busy !== null} onPress={() => void remove(f, 'Request taken back')} />
+                <ReportButton person={f} disabled={busy !== null} onBlocked={reload} />
+              </FriendRow>
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {data.blocked.length > 0 ? (
+        <Section title="Blocked">
+          <View style={{ gap: space.sm }}>
+            {data.blocked.map((p) => (
+              <FriendRow key={p.id} friend={{ ...p, avatar: null }} detail="Can't send you a request">
+                <Button label="Unblock" kind="secondary" disabled={busy !== null} onPress={() => void unblock(p)} />
               </FriendRow>
             ))}
           </View>
@@ -129,11 +149,15 @@ export function FriendsList({ invited }: { invited: string | null }) {
         Friends see your name, your picture and which cans from the catalogue you found. They don&apos;t see when or how often you
         drink, your caffeine, what you spend, your notes or the drinks you added yourself.
       </Text>
+      <Text variant="small" tone="textMuted">
+        Names and pictures must not insult, threaten or upset others. Report anyone who does that. We remove such content and can
+        close the account.
+      </Text>
 
       <ConfirmDialog
         visible={declining !== null}
         title="Decline this request?"
-        message={`${declining ? friendName(declining) : ''} isn't told. They can ask again as long as they have your code.`}
+        message={`${declining ? friendName(declining) : ''} isn't told. They can ask again as long as they have your code. To stop that, choose Report or block.`}
         confirmLabel="Decline"
         onCancel={() => setDeclining(null)}
         onConfirm={() => {

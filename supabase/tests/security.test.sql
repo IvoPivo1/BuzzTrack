@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(96);
+select plan(112);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -158,11 +158,11 @@ select results_eq($$select state, avatar, found from list_friends()$$, $$values 
 select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000b')), 0, 'a request opens nothing');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is(count_friend_requests(), 1, 'B has one request');
-select results_eq($$select state, display_name, avatar is not null, found from list_friends()$$, $$values ('incoming', 'Ada', true, null::int)$$, 'B sees who asks');
+select results_eq($$select state, display_name, avatar is not null, found from list_friends()$$, $$values ('incoming', 'Ada', false, null::int)$$, 'B sees who asks, without a picture');
 select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000a')), 0, 'B sees no cans before accepting');
 select is(accept_friend('00000000-0000-0000-0000-00000000000a'), true, 'B can accept');
 select is(count_friend_requests(), 0, 'an accepted request is no longer waiting');
-select results_eq($$select state, found from list_friends()$$, $$values ('friend', 1)$$, 'friends see how many cans were found');
+select results_eq($$select state, avatar is not null, found from list_friends()$$, $$values ('friend', true, 1)$$, 'friends see the picture and how many cans were found');
 select results_eq($$select product_id from friend_collection('00000000-0000-0000-0000-00000000000a')$$, $$values ('red-bull-original-250')$$, 'friends see which cans');
 select is((select count(*)::int from drink_entries where user_id <> '00000000-0000-0000-0000-00000000000b'), 0, 'the drink log stays closed to friends');
 select is((select count(*)::int from users), 1, 'the profile table stays closed to friends');
@@ -184,6 +184,33 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is(add_friend((select a from code_a)), 'accepted', 'asking back accepts');
 select is(add_friend((select a from code_a)), 'already', 'friends are already friends');
 
+-- Blocking and reporting. B is signed in and a friend of A.
+select is(block_person('00000000-0000-0000-0000-00000000000c', 'other'), false, 'only people in your list can be blocked');
+select throws_ok($$select block_person('00000000-0000-0000-0000-00000000000a', 'boring')$$, '23514', null, 'a report needs a known reason');
+select is(block_person('00000000-0000-0000-0000-00000000000a', 'name'), true, 'B can report and block A');
+select is((select count(*)::int from list_friends()), 0, 'blocking ends the friendship');
+select results_eq($$select user_id, display_name from list_blocked()$$, $$values ('00000000-0000-0000-0000-00000000000a'::uuid, 'Ada')$$, 'B sees whom they blocked');
+select is(add_friend((select a from code_a)), 'blocked', 'B has to unblock A first');
+select throws_ok($$select * from private.reports$$, '42501', null, 'the app cannot read reports');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is(add_friend((select b from codes)), 'unknown', 'a blocked person finds nobody');
+select is((select count(*)::int from list_blocked()), 0, 'A is not told');
+select unblock_person('00000000-0000-0000-0000-00000000000a');
+select is(add_friend((select b from codes)), 'unknown', 'A cannot lift the block of B');
+reset role;
+select results_eq($$select reported_id, reporter_id, reason, display_name, avatar is not null from private.reports$$,
+  $$values ('00000000-0000-0000-0000-00000000000a'::uuid, '00000000-0000-0000-0000-00000000000b'::uuid, 'name', 'Ada', true)$$, 'the report keeps what was shown');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select unblock_person('00000000-0000-0000-0000-00000000000a');
+select is(add_friend((select a from code_a)), 'requested', 'after unblocking B can ask again');
+select is(block_person('00000000-0000-0000-0000-00000000000a'), true, 'blocking works without a report');
+select unblock_person('00000000-0000-0000-0000-00000000000a');
+select add_friend((select a from code_a));
+reset role;
+select is((select count(*)::int from private.reports), 1, 'a block alone files no report');
+select is((select string_agg(private.shown_name(n), ',' order by i) from unnest(array['Ada', 'Dick Björk', 'F.U.C.K', 'xXfuckXx', 'N4z1', 'Nazir', 'Siriporn', 'Åsa 😀', 'h0r@']) with ordinality as t (n, i)),
+  'Ada,Dick Björk,,,,Nazir,Siriporn,Åsa 😀,', 'offensive names are hidden and ordinary ones are not');
+
 -- Nobody signed in.
 select pg_temp.sign_out();
 select cmp_ok((select count(*)::int from products), '>', 0, 'the catalogue is public');
@@ -191,6 +218,7 @@ select throws_ok($$select * from drink_entries$$, '42501', null, 'drinks are clo
 select throws_ok($$select delete_account()$$, '42501', null, 'deleting an account needs one');
 select throws_ok($$select list_friends()$$, '42501', null, 'friends need an account');
 select throws_ok($$select add_friend('x')$$, '42501', null, 'adding a friend needs an account');
+select throws_ok($$select block_person('00000000-0000-0000-0000-00000000000a')$$, '42501', null, 'blocking needs an account');
 
 -- Deleting an account removes everything that belongs to it and nothing else.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
@@ -206,7 +234,9 @@ select is(
   + (select count(*)::int from user_product_collection where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from user_achievements where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from private.friend_codes where user_id = '00000000-0000-0000-0000-00000000000a')
-  + (select count(*)::int from private.friendships),
+  + (select count(*)::int from private.friendships)
+  + (select count(*)::int from private.blocks)
+  + (select count(*)::int from private.reports),
   0, 'nothing of A is left');
 select is((select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000b'), 1, 'B is untouched');
 

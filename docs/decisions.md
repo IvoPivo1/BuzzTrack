@@ -139,6 +139,11 @@ notes or own drinks. This is decided in two database functions, `list_friends` a
 sharing more or less means changing those, `src/domain/privacy.ts` and the text at the end of `FriendsList.tsx`.
 Friends are listed by name, never ranked.
 
+**Blocking someone is silent, and reporting always blocks.** Someone who was blocked gets the same answer as for a
+wrong code. Offensive names are hidden where others see them and not refused when they are saved, because
+a refused name would stop that person's phone from syncing. Pictures can't be checked for offensive content
+without sending them to another service, so they are only shown once both people have said yes.
+
 **Friends are the one part that needs a connection.** Their data belongs to them, so it is fetched each time and
 not kept on the phone. The tables are in the `private` schema, and the app reaches them only through functions.
 

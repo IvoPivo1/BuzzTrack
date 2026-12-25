@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, space } from '@/theme/tokens';
@@ -11,11 +12,13 @@ interface Props {
   title: string;
   message: string;
   confirmLabel: string;
+  /** Choices between the message and the buttons. */
+  children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ visible, title, message, confirmLabel, children, onConfirm, onCancel }: Props) {
   const theme = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -26,6 +29,7 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, onConfirm
             {title}
           </Text>
           <Text tone="textMuted">{message}</Text>
+          {children}
           <View style={styles.actions}>
             <Button label={confirmLabel} kind="danger" onPress={onConfirm} />
             <Button label="Cancel" kind="secondary" onPress={onCancel} />

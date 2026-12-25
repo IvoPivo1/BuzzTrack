@@ -8,7 +8,15 @@ export interface Friend {
   found: number | null;
 }
 
-export type AddFriendResult = 'requested' | 'waiting' | 'accepted' | 'already' | 'self' | 'unknown' | 'full';
+export type AddFriendResult = 'requested' | 'waiting' | 'accepted' | 'already' | 'self' | 'unknown' | 'full' | 'blocked';
+
+export interface BlockedPerson {
+  id: string;
+  name: string;
+}
+
+/** What someone can report. The database knows the same three. */
+export type ReportReason = 'name' | 'picture' | 'other';
 
 const CODE_LENGTH = 8;
 
