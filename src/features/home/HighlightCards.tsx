@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { Can } from '@/components/drinks/Can';
 import { Icon } from '@/components/ui/Icon';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
-import type { CollectionSummary } from '@/domain/collection';
+import { completion, type CollectionSummary } from '@/domain/collection';
 import { formatVolume, plural } from '@/domain/format';
 import type { Ranked, Totals } from '@/domain/stats';
 import { brand, onBrand, radius, space } from '@/theme/tokens';
@@ -56,8 +57,8 @@ export function HighlightCards({ favourite, collection, year, yearTotals }: Prop
           <Text variant="small" color={onBrand}>
             of {catalogueSize} drinks found
           </Text>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${catalogueSize ? (discovered / catalogueSize) * 100 : 0}%` }]} />
+          <View style={{ marginTop: 'auto' }}>
+            <ProgressBar value={completion(collection)} color={onBrand} track="rgba(21,21,31,0.2)" />
           </View>
         </Tappable>
       </View>
@@ -87,7 +88,5 @@ const styles = StyleSheet.create({
   pair: { flexDirection: 'row', gap: space.md },
   card: { flex: 1, minHeight: 176, borderRadius: radius.card, padding: space.lg, gap: 2, overflow: 'hidden' },
   can: { position: 'absolute', right: 14, bottom: -44, transform: [{ rotate: '14deg' }] },
-  track: { marginTop: 'auto', height: 12, borderRadius: 6, backgroundColor: 'rgba(21,21,31,0.2)' },
-  fill: { height: 12, minWidth: 12, borderRadius: 6, backgroundColor: onBrand },
   year: { borderRadius: radius.card, padding: space.xl, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

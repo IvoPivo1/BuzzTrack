@@ -36,6 +36,37 @@ export function searchProducts(products: readonly Product[], query: string, bran
   });
 }
 
+/** Wide groups for browsing, because nearly every drink has a flavour text of its own. */
+const FLAVOUR_WORDS = {
+  Classic: ['classic'],
+  Citrus: ['citrus', 'lemon', 'lime', 'orange', 'lemonade'],
+  Berry: ['berry', 'berries', 'strawberry', 'blueberry', 'raspberry', 'cherry', 'red fruit'],
+  Tropical: ['tropical', 'mango', 'pineapple', 'coconut', 'passion', 'guava', 'kiwi', 'cactus'],
+  'Peach and apricot': ['peach', 'nectarine', 'apricot'],
+  'Apple and pear': ['apple', 'pear'],
+  Melon: ['melon', 'watermelon'],
+  Grape: ['grape'],
+  'Cola and soda': ['cola', 'soda'],
+  Other: [],
+} as const;
+
+export type FlavourFamily = keyof typeof FLAVOUR_WORDS;
+export const FLAVOUR_FAMILIES = Object.keys(FLAVOUR_WORDS) as FlavourFamily[];
+
+const families = new Map<string, readonly FlavourFamily[]>();
+
+/** "Kiwi and lime" is both Tropical and Citrus. A flavour without a known word is Other. */
+export function flavourFamilies(flavour: string): readonly FlavourFamily[] {
+  let result = families.get(flavour);
+  if (!result) {
+    const text = ` ${wordsOf(flavour).join(' ')} `;
+    const found = FLAVOUR_FAMILIES.filter((f) => FLAVOUR_WORDS[f].some((w) => text.includes(` ${w} `)));
+    result = found.length > 0 ? found : ['Other'];
+    families.set(flavour, result);
+  }
+  return result;
+}
+
 /** "Mango Loco" becomes ML, "Original" becomes Or. */
 export function codeFor(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

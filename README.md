@@ -72,8 +72,7 @@ Design and architecture choices are explained in [docs/decisions.md](docs/decisi
 
 ## Status
 
-Phase 3 of 6, the camera scanner. Locked cans and achievements (Phase 4) and the yearly recap
-(Phase 5) come next.
+Phase 4 of 6, the Energy Collection. Advanced statistics and the yearly recap (Phase 5) come next.
 
 BuzzTrack is not affiliated with any drink brand. Brand names are used only to
 identify products, and the can pictures are our own illustrations. Caffeine values

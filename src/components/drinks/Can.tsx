@@ -50,3 +50,16 @@ export const Can = memo(function Can({ product, height }: Props) {
     </Svg>
   );
 });
+
+/** The outline of a can that is still to be found. */
+export const LockedCan = memo(function LockedCan({ height, fill, ink }: { height: number; fill: string; ink: string }) {
+  return (
+    <Svg width={(height * CAN_WIDTH) / CAN_HEIGHT} height={height} viewBox={`0 0 ${CAN_WIDTH} ${CAN_HEIGHT}`} accessible={false}>
+      <Path d={CAN_BODY} fill={fill} />
+      <Ellipse cx={50} cy={13} rx={33} ry={6.5} fill={fill} />
+      <SvgText x={50} y={131} fontSize={64} fontFamily={fonts.display} textAnchor="middle" fill={ink}>
+        ?
+      </SvgText>
+    </Svg>
+  );
+});
