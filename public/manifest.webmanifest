@@ -1,6 +1,6 @@
 {
-  "name": "BuzzTrack",
-  "short_name": "BuzzTrack",
+  "name": "BuzzDex",
+  "short_name": "BuzzDex",
   "description": "Log your energy drinks, see the caffeine add up and collect every can.",
   "id": "/",
   "start_url": "/",

@@ -142,7 +142,7 @@ export default function Profile() {
 
       <Section title="Privacy">
         <Text tone="textMuted">No ads, no tracking, and nothing is sold. You can read what is stored, where, and for how long.</Text>
-        <Button label="How BuzzTrack uses your data" kind="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
+        <Button label="How BuzzDex uses your data" kind="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
       </Section>
 
       <ConfirmDialog

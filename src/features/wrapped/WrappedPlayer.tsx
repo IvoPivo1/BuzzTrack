@@ -162,14 +162,14 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
     setBusy(true);
     try {
       if (how === 'share') {
-        if ((await sharePoster(poster, `My ${wrapped.year} in BuzzTrack`)) === 'unavailable') {
+        if ((await sharePoster(poster, `My ${wrapped.year} in BuzzDex`)) === 'unavailable') {
           showToast({ text: "This phone can't share pictures", detail: 'Save the image instead' });
         }
       } else if ((await savePoster(poster)) === 'saved') {
         haptics.success();
         showToast({ text: 'Saved to your photos' });
       } else {
-        showToast({ text: "BuzzTrack isn't allowed to add photos", detail: "Allow it in the phone's settings, or use Share" });
+        showToast({ text: "BuzzDex isn't allowed to add photos", detail: "Allow it in the phone's settings, or use Share" });
       }
     } catch {
       showToast(

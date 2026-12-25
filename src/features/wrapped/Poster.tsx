@@ -59,7 +59,7 @@ export function Poster({ wrapped: w, width, ref }: { wrapped: Wrapped; width: nu
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * u, marginTop: 'auto' }}>
           <LogoMark size={26 * u} color={brand.lime} bolt={brand.night} />
           <Text maxFontSizeMultiplier={1} color="#FFFFFF" style={{ fontFamily: fonts.display, fontSize: 14 * u, lineHeight: 20 * u }}>
-            BuzzTrack
+            BuzzDex
           </Text>
           {w.isSample ? (
             <Text maxFontSizeMultiplier={1} color="#ABABC0" style={[small, { marginLeft: 'auto' }]}>

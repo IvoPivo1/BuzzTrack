@@ -9,7 +9,7 @@ const source = (entries: ReturnType<typeof entry>[]) => ({ entries, customProduc
 test('the spreadsheet lists own drinks from old to new and leaves unknown values empty', () => {
   const { name, text } = exportFiles.csv(
     source([entry('2026-02-02', { caffeineMg: null, price: null }), entry('2026-02-03', { isSample: true }), entry('2026-02-01')]), now);
-  expect(name).toBe('buzztrack-2026-12-25.csv');
+  expect(name).toBe('buzzdex-2026-12-25.csv');
   const lines = text.trim().split('\r\n');
   expect(lines).toHaveLength(3);
   expect(lines[1]).toBe('2026-02-01;12:00;Monster Energy;Original Green;Classic;500;160;17,9;SEK;');

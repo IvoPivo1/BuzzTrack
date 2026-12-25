@@ -1,21 +1,21 @@
 {
   "expo": {
-    "name": "BuzzTrack",
+    "name": "BuzzDex",
     "slug": "buzztrack",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "buzztrack",
+    "scheme": "buzzdex",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.buzztrack.app",
+      "bundleIdentifier": "com.buzzdex.app",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.buzztrack.app",
+      "package": "com.buzzdex.app",
       "blockedPermissions": [
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         "android.permission.SYSTEM_ALERT_WINDOW"
@@ -45,7 +45,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
+          "cameraPermission": "BuzzDex uses the camera to recognise the drink you are holding.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
@@ -54,16 +54,16 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "BuzzTrack uses only the photo you choose, to recognise a drink or as your profile picture.",
-          "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
+          "photosPermission": "BuzzDex uses only the photo you choose, to recognise a drink or as your profile picture.",
+          "cameraPermission": "BuzzDex uses the camera to recognise the drink you are holding.",
           "microphonePermission": false
         }
       ],
       [
         "expo-media-library",
         {
-          "photosPermission": "BuzzTrack uses only the photo you choose, to recognise a drink or as your profile picture.",
-          "savePhotosPermission": "BuzzTrack saves your yearly recap to your photos when you ask it to.",
+          "photosPermission": "BuzzDex uses only the photo you choose, to recognise a drink or as your profile picture.",
+          "savePhotosPermission": "BuzzDex saves your yearly recap to your photos when you ask it to.",
           "granularPermissions": []
         }
       ],

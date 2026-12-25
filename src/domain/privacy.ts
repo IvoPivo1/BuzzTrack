@@ -8,7 +8,7 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
   {
     title: 'In short',
     text: [
-      'BuzzTrack stores what you log so it can show it to you. There are no ads, no tracking and no analytics, and nothing is sold.',
+      'BuzzDex stores what you log so it can show it to you. There are no ads, no tracking and no analytics, and nothing is sold.',
       'You can use the app without an account. Then your drinks stay on your phone.',
     ],
   },
@@ -17,7 +17,7 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
     text: [
       'On your phone: the drinks you log with their time, size, caffeine, price and notes, the drinks you add yourself, your collection, and your settings, name and picture if you enter them.',
       'With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one.',
-      'With the scanner: what the AI recognised and which drink you then logged, so its accuracy can be checked, and how many scans you made that day, to limit costs. The photo itself is not stored by BuzzTrack.',
+      'With the scanner: what the AI recognised and which drink you then logged, so its accuracy can be checked, and how many scans you made that day, to limit costs. The photo itself is not stored by BuzzDex.',
     ],
   },
   {
@@ -46,12 +46,12 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
   {
     title: 'Your rights',
     text: [
-      'You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on BuzzTrack\'s page in the App Store and Google Play. If you are testing BuzzTrack, ask the person who sent it to you.',
+      'You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on BuzzDex\'s page in the App Store and Google Play. If you are testing BuzzDex, ask the person who sent it to you.',
       'If you live in the EU you can complain to your data protection authority. In Sweden that is Integritetsskyddsmyndigheten, imy.se.',
     ],
   },
   {
     title: 'Age',
-    text: ['BuzzTrack is made for people aged 16 and over. Energy drinks are not suitable for children.'],
+    text: ['BuzzDex is made for people aged 16 and over. Energy drinks are not suitable for children.'],
   },
 ];

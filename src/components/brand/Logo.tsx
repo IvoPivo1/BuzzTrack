@@ -24,10 +24,10 @@ export function LogoMark({ size, color, bolt }: MarkProps) {
 /** Mark and wordmark side by side, for navigation headers. */
 export function Logo({ color, bolt }: Omit<MarkProps, 'size'>) {
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel="BuzzTrack" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <View accessible accessibilityRole="header" accessibilityLabel="BuzzDex" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <LogoMark size={36} color={color} bolt={bolt} />
       <Text variant="heading" color={color} style={{ fontSize: 18 }}>
-        BuzzTrack
+        BuzzDex
       </Text>
     </View>
   );

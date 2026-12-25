@@ -83,7 +83,7 @@ export function RemindersSection() {
         {blocked ? (
           <>
             <Text variant="small" tone="danger" accessibilityLiveRegion="polite">
-              Notifications from BuzzTrack are turned off on this phone.
+              Notifications from BuzzDex are turned off on this phone.
             </Text>
             <Button label="Open phone settings" kind="secondary" onPress={() => void Linking.openSettings()} />
           </>

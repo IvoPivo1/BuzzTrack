@@ -145,3 +145,8 @@ later, but the App Store doesn't allow taking it away again.
 
 **Sample drinks are marked.** They fill the app on first launch, carry `isSample`, and can
 be removed without touching real entries.
+
+**The app was called BuzzTrack until December 2026.** Another drink tracker on the App Store has that name.
+Storage keys, the Expo `slug` and the local Supabase `project_id` keep the old one, because changing
+the first two would leave the drinks and sign-in already on people's phones behind. Users see none of them.
+The repository kept its name too, so the web addresses did not change.

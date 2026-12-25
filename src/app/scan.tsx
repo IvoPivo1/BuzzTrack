@@ -206,10 +206,10 @@ export default function Scan() {
           title="Point, tap, logged"
           message={
             camera.state === 'ask'
-              ? 'BuzzTrack uses the camera to recognise your can. The photo goes to OpenAI for that and is not kept by BuzzTrack.'
+              ? 'BuzzDex uses the camera to recognise your can. The photo goes to OpenAI for that and is not kept by BuzzDex.'
               : openSettings
-                ? 'The camera is switched off for BuzzTrack. You can turn it on in your phone settings.'
-                : "This browser doesn't let BuzzTrack use the camera. Take or choose a photo of your can instead. To use the camera here, open BuzzTrack in Safari or Chrome and allow it."
+                ? 'The camera is switched off for BuzzDex. You can turn it on in your phone settings.'
+                : "This browser doesn't let BuzzDex use the camera. Take or choose a photo of your can instead. To use the camera here, open BuzzDex in Safari or Chrome and allow it."
           }
           action={
             camera.state === 'ask' ? { label: 'Use the camera', onPress: () => void camera.ask() }

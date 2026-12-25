@@ -16,13 +16,13 @@ const MESSAGES: Record<string, string> = {
   otp_expired: 'That code is wrong or too old. Check it, or send a new one.',
   over_email_send_rate_limit: 'Too many emails were sent just now. Wait a while, then try again.',
   over_request_rate_limit: 'Too many attempts just now. Wait a few minutes, then try again.',
-  email_address_not_authorized: "BuzzTrack can't send email to this address yet. Try again later.",
+  email_address_not_authorized: "BuzzDex can't send email to this address yet. Try again later.",
   signup_disabled: "New accounts can't be created right now. Your drinks are still saved on this phone.",
 };
 
 /** Turns an auth error into something the person can act on. */
 export function authMessage(error: Pick<AuthError, 'code' | 'status' | 'name'>): string {
-  if (error.name === 'AuthRetryableFetchError') return "BuzzTrack can't connect right now. Check your internet and try again.";
+  if (error.name === 'AuthRetryableFetchError') return "BuzzDex can't connect right now. Check your internet and try again.";
   return MESSAGES[error.code ?? ''] ?? 'Something went wrong. Try again in a moment.';
 }
 
