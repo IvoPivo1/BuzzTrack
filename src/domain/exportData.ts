@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/appName';
 import { toDateKey } from './dates';
 import type { DrinkEntry, Preferences, Product } from './types';
 
@@ -41,7 +42,7 @@ function csv({ entries }: ExportSource, now: Date): ExportFile {
       ].join(';'),
     );
   return {
-    name: `buzztrack-${toDateKey(now)}.csv`,
+    name: `${APP_NAME.toLowerCase()}-${toDateKey(now)}.csv`,
     mimeType: 'text/csv',
     uti: 'public.comma-separated-values-text',
     text: `\ufeff${[COLUMNS.join(';'), ...lines].join('\r\n')}\r\n`,
@@ -51,12 +52,12 @@ function csv({ entries }: ExportSource, now: Date): ExportFile {
 /** Everything the user entered, in the app's own terms. */
 function json({ entries, customProducts, preferences }: ExportSource, now: Date): ExportFile {
   return {
-    name: `buzztrack-${toDateKey(now)}.json`,
+    name: `${APP_NAME.toLowerCase()}-${toDateKey(now)}.json`,
     mimeType: 'application/json',
     uti: 'public.json',
     text: JSON.stringify(
       {
-        app: 'BuzzTrack', version: 1, exportedAt: now.toISOString(), preferences, customProducts,
+        app: APP_NAME, version: 1, exportedAt: now.toISOString(), preferences, customProducts,
         drinks: own(entries).map(({ isSample: _, ...drink }) => drink),
       },
       null,

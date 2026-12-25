@@ -1,5 +1,5 @@
 /**
- * The BuzzTrack mark: a drink can cracked open by a lightning bolt. The bolt is
+ * The app's mark: a drink can cracked open by a lightning bolt. The bolt is
  * the gap between the halves, so the mark works in one colour at any size.
  * `scripts/render-brand.mjs` reads the same paths to make the icons.
  */

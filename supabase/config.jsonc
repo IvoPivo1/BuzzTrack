@@ -5,7 +5,7 @@
   "db": { "major_version": 17, "seed": { "enabled": false } },
   "functions": { "scan-drink": { "verify_jwt": true, "import_map": "./functions/scan-drink/deno.json" } },
   "auth": {
-    "site_url": "buzztrack://",
+    "site_url": "buzzotek://",
     "enable_signup": true,
     "minimum_password_length": 8,
     "email": {
@@ -14,8 +14,8 @@
       "otp_length": 6,
       "otp_expiry": 3600,
       "template": {
-        "confirmation": { "subject": "Your BuzzTrack code: {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Your BuzzTrack code: {{ .Token }}", "content_path": "./supabase/templates/recovery.html" }
+        "confirmation": { "subject": "Your Buzzotek code: {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Your Buzzotek code: {{ .Token }}", "content_path": "./supabase/templates/recovery.html" }
       }
     }
   }

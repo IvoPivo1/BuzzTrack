@@ -3,6 +3,7 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { APP_NAME } from '@/appName';
 import { scanDrink, type ScanProblem } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
 import { Button } from '@/components/ui/Button';
@@ -206,10 +207,10 @@ export default function Scan() {
           title="Point, tap, logged"
           message={
             camera.state === 'ask'
-              ? 'BuzzTrack uses the camera to recognise your can. The photo goes to OpenAI for that and is not kept by BuzzTrack.'
+              ? `${APP_NAME} uses the camera to recognise your can. The photo goes to OpenAI for that and is not kept by ${APP_NAME}.`
               : openSettings
-                ? 'The camera is switched off for BuzzTrack. You can turn it on in your phone settings.'
-                : "This browser doesn't let BuzzTrack use the camera. Take or choose a photo of your can instead. To use the camera here, open BuzzTrack in Safari or Chrome and allow it."
+                ? `The camera is switched off for ${APP_NAME}. You can turn it on in your phone settings.`
+                : `This browser doesn't let ${APP_NAME} use the camera. Take or choose a photo of your can instead. To use the camera here, open ${APP_NAME} in Safari or Chrome and allow it.`
           }
           action={
             camera.state === 'ask' ? { label: 'Use the camera', onPress: () => void camera.ask() }

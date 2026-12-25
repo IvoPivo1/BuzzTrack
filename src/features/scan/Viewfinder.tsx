@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { APP_NAME } from '@/appName';
 import { IconButton } from '@/components/ui/IconButton';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
@@ -90,7 +91,7 @@ export function Viewfinder({ active, photoUri, reading, onPhoto, onCameraError, 
               {reading ? 'Reading your can…' : 'Fit the front of the can in the outline'}
             </Text>
             <Text variant="small" color={brand.mist} style={styles.centre}>
-              Your photo goes to OpenAI to recognise the drink. BuzzTrack doesn&apos;t keep it.
+              Your photo goes to OpenAI to recognise the drink. {APP_NAME} doesn&apos;t keep it.
             </Text>
           </View>
           <View style={[styles.row, styles.controls, reading ? styles.hidden : null]} pointerEvents={reading ? 'none' : 'auto'}>
