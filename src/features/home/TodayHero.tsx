@@ -8,6 +8,7 @@ import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { formatMg, formatMoney, formatVolume } from '@/domain/format';
 import type { Totals } from '@/domain/stats';
+import { FriendsButton } from '@/features/friends/FriendsButton';
 import { Avatar } from '@/features/profile/Avatar';
 import { brand, gutter, maxContentWidth, onBrand, radius, space } from '@/theme/tokens';
 
@@ -36,9 +37,12 @@ export function TodayHero({ today, referenceMg, name, avatar }: Props) {
       <View style={styles.content}>
         <View style={styles.header}>
           <Logo color={onBrand} bolt={brand.lime} />
-          <Tappable accessibilityLabel="Profile and settings" onPress={() => router.push('/profile')}>
-            <Avatar uri={avatar} size={44} background={onBrand} color={brand.lime} />
-          </Tappable>
+          <View style={styles.links}>
+            <FriendsButton />
+            <Tappable accessibilityLabel="Profile and settings" onPress={() => router.push('/profile')}>
+              <Avatar uri={avatar} size={44} background={onBrand} color={brand.lime} />
+            </Tappable>
+          </View>
         </View>
 
         <View style={styles.main}>
@@ -106,6 +110,7 @@ const styles = StyleSheet.create({
   },
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  links: { flexDirection: 'row', gap: space.md },
   main: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   words: { flex: 1, justifyContent: 'space-between', paddingVertical: space.sm },
   caffeine: { gap: 2 },

@@ -56,7 +56,7 @@ writeFileSync(
   page(
     'Delete your account',
     `<h2>In the app</h2>
-<p>Open your profile from the Home screen, scroll to "Your data" and choose "Delete my account". The account and everything in it is erased at once: your email address, drinks, own products, collection, scan results, name, picture and settings.</p>
+<p>Open your profile from the Home screen, scroll to "Your data" and choose "Delete my account". The account and everything in it is erased at once: your email address, drinks, own products, collection, scan results, friends, name, picture and settings.</p>
 <p>To keep the account and erase only your log and settings, choose "Delete all my data" instead.</p>
 <h2>Without the app</h2>
 <p>Write to the contact address on ${name}'s page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>

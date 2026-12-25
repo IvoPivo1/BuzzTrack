@@ -26,8 +26,12 @@ small { color: var(--muted); }
 <p>You can use the app without an account. Then your drinks stay on your phone.</p>
 <h2>What is stored</h2>
 <p>On your phone: the drinks you log with their time, size, caffeine, price and notes, the drinks you add yourself, your collection, and your settings, name and picture if you enter them.</p>
-<p>With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one.</p>
+<p>With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one. If you use friends, also your friend code, your friends and the requests between you.</p>
 <p>With the scanner: what the AI recognised and which drink you then logged, so its accuracy can be checked, and how many scans you made that day, to limit costs. The photo itself is not stored by Buzzotek.</p>
+<h2>What friends see</h2>
+<p>Nobody, until you add friends. You need an account for that. Whoever has your friend code can see your name and send you a request, and you can replace the code at any time. If you send someone a request, they see your name and picture.</p>
+<p>Once one of you has accepted, you see each other's name, picture and which drinks from the catalogue the other has found. Friends don't see when or how often you drink, your caffeine, what you spend, your notes, the drinks you added yourself or your email address.</p>
+<p>You can remove a friend at any time. Then neither of you sees the other any more.</p>
 <h2>Who handles it</h2>
 <p>Supabase runs the database and sign-in. The database is in Stockholm, in the EU.</p>
 <p>OpenAI receives a photo when you scan a drink, and nothing about who you are. It is asked not to store the photo, but may keep it for up to 30 days to detect abuse. This can happen outside the EU.</p>
@@ -37,7 +41,7 @@ small { color: var(--muted); }
 <h2>Why it is allowed</h2>
 <p>Your drinks, account and scans are handled to give you the service you asked for. The limit on scans protects the service from misuse. You decide about the camera, photos and notifications, and can change your mind in the phone settings.</p>
 <h2>How long</h2>
-<p>Until you delete it. "Delete all my data" in the profile erases your log. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.</p>
+<p>Until you delete it. "Delete all my data" in the profile erases your log but keeps your friends. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.</p>
 <p>The daily scan count is removed when someone scans on a later day. A drink you delete leaves an empty marker without content, so that your other phones delete it too.</p>
 <h2>Your rights</h2>
 <p>You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on Buzzotek's page in the App Store and Google Play. If you are testing Buzzotek, ask the person who sent it to you.</p>
