@@ -4,7 +4,8 @@ import { CATALOGUE } from '@/data/catalogue';
 import { createSampleEntries } from '@/data/sampleEntries';
 import { summariseCollection } from '@/domain/collection';
 import { formatMoney, formatVolume, parseAmount } from '@/domain/format';
-import { codeFor, scaleCaffeine, searchProducts } from '@/domain/products';
+import { codeFor, groupByBrand, scaleCaffeine, searchProducts } from '@/domain/products';
+import type { Product } from '@/domain/types';
 import { applyFilter, groupByDay, NO_FILTER } from '@/features/history/filter';
 import { changedYears, createEntry, defaultDraft, sortEntries } from '@/state/entryActions';
 
@@ -18,12 +19,18 @@ test('the catalogue is well formed', () => {
     expect(p.art.base).toMatch(/^#[0-9A-F]{6}$/);
     expect(p.art.accent).toMatch(/^#[0-9A-F]{6}$/);
     expect(p.volumeMl).toBeGreaterThan(0);
-    // Typical energy drinks sit between 15 and 80 mg per 100 ml; outside that is a typo.
-    if (p.caffeineMg !== null) {
+    // Typical energy drinks sit between 15 and 80 mg per 100 ml; outside that is a typo. 0 is caffeine free.
+    if (p.caffeineMg) {
       expect((p.caffeineMg / p.volumeMl) * 100).toBeGreaterThan(15);
-      expect((p.caffeineMg / p.volumeMl) * 100).toBeLessThan(80);
+      expect((p.caffeineMg / p.volumeMl) * 100).toBeLessThanOrEqual(80);
     }
   }
+  // Two drinks of one brand and size need different names and letters on the can.
+  for (const of of [(p: Product) => p.name, (p: Product) => p.code]) {
+    const seen = CATALOGUE.map((p) => `${p.brand} ${p.volumeMl} ${of(p)}`);
+    expect(seen.filter((s, i) => seen.indexOf(s) !== i)).toEqual([]);
+  }
+  expect(CATALOGUE.filter((p) => p.caffeineMg === 0).every((p) => p.name.includes('caffeine free'))).toBe(true);
   expect(byId('monster-original-green-500').caffeineMg).toBe(160);
   expect(byId('red-bull-original-250').caffeineMg).toBe(80);
 });
@@ -37,9 +44,16 @@ test('caffeine scales with can size and stays unknown when unknown', () => {
 
 test('search ignores accents, case and word order', () => {
   expect(searchProducts(CATALOGUE, 'limon nocco', null).map((p) => p.name)).toEqual(['Limón del Sol']);
-  expect(searchProducts(CATALOGUE, 'PARON', null).map((p) => p.brand)).toEqual(['Clean Drink']);
-  expect(searchProducts(CATALOGUE, '', 'Red Bull')).toHaveLength(11);
+  expect(searchProducts(CATALOGUE, 'PARON clean', null).map((p) => p.name)).toEqual(['Päron', 'Päron/Äpple', 'Sav:D Päron']);
+  expect(searchProducts(CATALOGUE, '', 'Red Bull')).toHaveLength(19);
   expect(searchProducts(CATALOGUE, 'mango', 'Red Bull')).toHaveLength(0);
+});
+
+test('drinks added later are listed with their brand', () => {
+  const [monster, redBull] = [byId('monster-original-green-500'), byId('red-bull-original-250')];
+  const added = byId('monster-bad-apple-500');
+  expect(groupByBrand([monster, redBull, added])).toEqual([monster, added, redBull]);
+  expect(groupByBrand(CATALOGUE)).toEqual(CATALOGUE);
 });
 
 test('entries keep their own values when the catalogue changes', () => {

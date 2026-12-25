@@ -29,7 +29,7 @@ insert into auth.users (id, email) values
 
 select is((select count(*)::int from users where id::text like '%-00000000000_'), 2, 'signing up creates a profile');
 select is((select count(*)::int from user_preferences where user_id::text like '%-00000000000_'), 2, 'signing up creates preferences');
-select cmp_ok((select count(*)::int from products), '>=', 72, 'the catalogue is filled');
+select cmp_ok((select count(*)::int from products), '>=', 188, 'the catalogue is filled');
 select is((select caffeine_per_100ml from products where id = 'monster-original-green-500'), 32.00, 'caffeine per 100 ml is calculated');
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -102,8 +102,10 @@ select is(pg_temp.earned(), '{first-discovery}', 'drinking the same one again ea
 insert into drink_entries (user_id, id, product_id, product, consumed_at, local_date, local_time, volume_ml, note, edited_at)
   select '00000000-0000-0000-0000-00000000000c', 'n' || n, id, jsonb_build_object('brand', brand, 'name', name),
     timestamptz '2026-02-01 12:00Z' + n * interval '1 day', date '2026-02-01' + n::int, '12:00', 500, '', now()
-  from (select *, row_number() over (order by brand <> 'Monster Energy', brand, id) as n from products
-    where id not in (select product_id from drink_entries where product_id is not null)) p where n <= 41;
+  -- One more Monster, then the others brand by brand in turn, so that every brand is among them.
+  from (select *, row_number() over (order by turn > 1 or brand <> 'Monster Energy', turn, brand) as n
+    from (select *, row_number() over (partition by brand order by id) as turn from products
+      where id not in (select product_id from drink_entries where product_id is not null)) q) p where n <= 41;
 select is(pg_temp.earned(), '{brand-explorer,energy-expert,first-discovery,monster-collector,variety-hunter}', '50 drinks earn five achievements');
 select is((select unlocked_at from user_achievements where achievement_id = 'monster-collector'), timestamptz '2026-02-02 12:00Z', 'it is dated by the drink that reached the goal');
 update drink_entries set deleted_at = now(), edited_at = now() + interval '2 seconds' where id = 'n1';

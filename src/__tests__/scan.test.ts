@@ -58,7 +58,7 @@ describe('talking to the vision model', () => {
     expect(request.store).toBe(false);
     expect(request.input[0].content[0].image_url).toBe('data:image/jpeg;base64,AAAA');
     expect(request.instructions).toContain('nocco-caribbean-330 | NOCCO | Caribbean');
-    expect(request.instructions).not.toMatch(/caffeine/i);
+    expect(request.instructions.replaceAll(/caffeine[ -]free/g, '')).not.toMatch(/caffeine/i);
     expect(Object.keys(request.text.format.schema.properties).sort()).toEqual([...request.text.format.schema.required].sort());
   });
 

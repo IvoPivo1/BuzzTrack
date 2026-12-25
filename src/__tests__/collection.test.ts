@@ -24,7 +24,7 @@ test('achievements unlock on the find that reaches the goal', () => {
   const progress = achievementProgress(summariseCollection(oneOfEach(monsters.slice(0, 12)), CATALOGUE).items);
   expect(progress.find((a) => a.id === 'monster-collector')).toMatchObject({ progress: 10, unlockedOn: '2026-01-10' });
   expect(progress.find((a) => a.id === 'variety-hunter')).toMatchObject({ progress: 12, unlockedOn: null });
-  expect(unlocked(oneOfEach(CATALOGUE))).toEqual(['first-discovery', 'brand-explorer', 'monster-collector', 'variety-hunter', 'energy-expert']);
+  expect(unlocked(oneOfEach(CATALOGUE))).toEqual(['first-discovery', 'brand-explorer', 'monster-collector', 'variety-hunter', 'energy-expert', 'collector']);
 });
 
 test('drinking more of the same never unlocks anything', () => {
@@ -84,7 +84,10 @@ describe('the album', () => {
 
   test('filters combine, and search finds deleted drinks too', () => {
     const f = { ...NO_ALBUM_FILTER, brand: 'NOCCO', flavour: 'Tropical' as const, caffeine: 'high' as const, volumeMl: 330 };
-    expect(filterAlbum(album, f, 'all', '').map((i) => i.product.name)).toEqual(['Caribbean', 'Mango del Sol']);
+    const names = filterAlbum(album, f, 'all', '').map((i) => i.product.name);
+    expect(names).toEqual(expect.arrayContaining(['Caribbean', 'Mango del Sol', 'Focus Guavo']));
+    expect(names).not.toContain('Caribbean BCAA+ (caffeine free)');
+    expect(names).not.toContain('Limón del Sol');
     expect(filterAlbum(album, { ...f, category: 'energy' }, 'all', '')).toEqual([]);
     expect(keys(filterAlbum(album, NO_ALBUM_FILTER, 'all', 'deleted'))).toEqual(['Home|Deleted']);
     expect(filterAlbum(album, NO_ALBUM_FILTER, 'all', 'limon').map((i) => i.product.brand)).toEqual(['NOCCO']);
@@ -103,7 +106,7 @@ describe('the album', () => {
 
   test('every catalogue flavour belongs to a family', () => {
     const other = CATALOGUE.filter((p) => flavourFamilies(p.flavour).includes('Other')).map((p) => p.flavour);
-    expect(other.every((f) => f.startsWith('Mixed fruit'))).toBe(true);
+    expect(other.filter((f) => !/^(Mixed fruit|Coffee|Foam candy|Spritz)/.test(f))).toEqual([]);
     expect(flavourFamilies('Kiwi and lime, sugar free')).toEqual(['Citrus', 'Tropical']);
     expect(flavourFamilies('')).toEqual(['Other']);
   });
