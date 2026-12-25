@@ -1,6 +1,7 @@
 import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { APP_NAME } from '@/appName';
 import { LogoMark } from '@/components/brand/Logo';
 import { Can } from '@/components/drinks/Can';
 import { Text } from '@/components/ui/Text';
@@ -59,7 +60,7 @@ export function Poster({ wrapped: w, width, ref }: { wrapped: Wrapped; width: nu
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * u, marginTop: 'auto' }}>
           <LogoMark size={26 * u} color={brand.lime} bolt={brand.night} />
           <Text maxFontSizeMultiplier={1} color="#FFFFFF" style={{ fontFamily: fonts.display, fontSize: 14 * u, lineHeight: 20 * u }}>
-            BuzzDex
+            {APP_NAME}
           </Text>
           {w.isSample ? (
             <Text maxFontSizeMultiplier={1} color="#ABABC0" style={[small, { marginLeft: 'auto' }]}>

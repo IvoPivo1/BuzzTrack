@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Linking, View } from 'react-native';
 
+import { APP_NAME } from '@/appName';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
@@ -83,7 +84,7 @@ export function RemindersSection() {
         {blocked ? (
           <>
             <Text variant="small" tone="danger" accessibilityLiveRegion="polite">
-              Notifications from BuzzDex are turned off on this phone.
+              Notifications from {APP_NAME} are turned off on this phone.
             </Text>
             <Button label="Open phone settings" kind="secondary" onPress={() => void Linking.openSettings()} />
           </>

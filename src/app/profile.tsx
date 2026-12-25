@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 
+import { APP_NAME } from '@/appName';
 import { deleteScans } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
 import { Button } from '@/components/ui/Button';
@@ -142,7 +143,7 @@ export default function Profile() {
 
       <Section title="Privacy">
         <Text tone="textMuted">No ads, no tracking, and nothing is sold. You can read what is stored, where, and for how long.</Text>
-        <Button label="How BuzzDex uses your data" kind="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
+        <Button label={`How ${APP_NAME} uses your data`} kind="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
       </Section>
 
       <ConfirmDialog

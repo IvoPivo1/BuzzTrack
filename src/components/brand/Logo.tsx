@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { APP_NAME } from '@/appName';
 import { Text } from '@/components/ui/Text';
 
 import { MARK_BOLT, MARK_BOX, MARK_CAN } from './mark';
@@ -24,10 +25,10 @@ export function LogoMark({ size, color, bolt }: MarkProps) {
 /** Mark and wordmark side by side, for navigation headers. */
 export function Logo({ color, bolt }: Omit<MarkProps, 'size'>) {
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel="BuzzDex" style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <View accessible accessibilityRole="header" accessibilityLabel={APP_NAME} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <LogoMark size={36} color={color} bolt={bolt} />
       <Text variant="heading" color={color} style={{ fontSize: 18 }}>
-        BuzzDex
+        {APP_NAME}
       </Text>
     </View>
   );

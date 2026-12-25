@@ -2,11 +2,12 @@
  * Writes the two web pages the app stores ask for: the privacy policy and how to delete an
  * account. The policy text comes from src/domain/privacy.ts. Run with `npm run site`.
  */
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { PRIVACY, PRIVACY_UPDATED } from '../src/domain/privacy.ts';
+import { privacyPolicy, PRIVACY_UPDATED } from '../src/domain/privacy.ts';
 
+const { name } = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8')).expo;
 const docs = fileURLToPath(new URL('../docs/', import.meta.url));
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
@@ -15,7 +16,7 @@ const page = (title, body) => `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} | BuzzDex</title>
+<title>${title} | ${name}</title>
 <style>
 :root { color-scheme: light dark; --back: #F7F7FA; --text: #15151F; --muted: #5D5D72; }
 @media (prefers-color-scheme: dark) { :root { --back: #15151F; --text: #F7F7FA; --muted: #ABABC0; } }
@@ -31,7 +32,7 @@ small { color: var(--muted); }
 </style>
 </head>
 <body>
-<header><p>BuzzDex</p><h1>${title}</h1></header>
+<header><p>${name}</p><h1>${title}</h1></header>
 <main>
 ${body}
 </main>
@@ -44,7 +45,7 @@ writeFileSync(
   page(
     'Privacy policy',
     [
-      ...PRIVACY.map(({ title, text }) => `<h2>${escape(title)}</h2>\n${text.map((t) => `<p>${escape(t)}</p>`).join('\n')}`),
+      ...privacyPolicy(name).map(({ title, text }) => `<h2>${escape(title)}</h2>\n${text.map((t) => `<p>${escape(t)}</p>`).join('\n')}`),
       '<p><a href="delete-account.html">How to delete your account</a></p>',
       `<p><small>Updated ${PRIVACY_UPDATED}</small></p>`,
     ].join('\n'),
@@ -58,7 +59,7 @@ writeFileSync(
 <p>Open your profile from the Home screen, scroll to "Your data" and choose "Delete my account". The account and everything in it is erased at once: your email address, drinks, own products, collection, scan results, name, picture and settings.</p>
 <p>To keep the account and erase only your log and settings, choose "Delete all my data" instead.</p>
 <h2>Without the app</h2>
-<p>Write to the contact address on BuzzDex's page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>
+<p>Write to the contact address on ${name}'s page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>
 <h2>What remains</h2>
 <p>Nothing in the account. The number of scans made that day is kept without a name until the next day, to limit costs. Any backups of the database disappear on their own schedule.</p>
 <p><a href="privacy.html">Privacy policy</a></p>`,
