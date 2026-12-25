@@ -38,7 +38,7 @@ export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
   {
     title: 'How long',
     text: [
-      'Until you delete it. "Delete all my data" in the profile erases your log. "Delete my account" erases the account and everything in it at once. Backups of the database disappear on their own schedule shortly after.',
+      'Until you delete it. "Delete all my data" in the profile erases your log. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.',
       'The daily scan count is removed when someone scans on a later day. A drink you delete leaves an empty marker without content, so that your other phones delete it too.',
     ],
   },

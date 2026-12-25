@@ -60,7 +60,7 @@ writeFileSync(
 <h2>Without the app</h2>
 <p>Write to the contact address on BuzzTrack's page in the App Store or Google Play, from the email address of the account, and ask for it to be deleted.</p>
 <h2>What remains</h2>
-<p>Nothing in the account. The number of scans made that day is kept without a name until the next day, to limit costs. Backups of the database disappear on their own schedule shortly after.</p>
+<p>Nothing in the account. The number of scans made that day is kept without a name until the next day, to limit costs. Any backups of the database disappear on their own schedule.</p>
 <p><a href="privacy.html">Privacy policy</a></p>`,
   ),
 );
