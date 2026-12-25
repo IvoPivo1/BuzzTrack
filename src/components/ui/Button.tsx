@@ -13,12 +13,14 @@ interface Props {
   kind?: 'primary' | 'secondary' | 'danger';
   icon?: IconName;
   disabled?: boolean;
+  /** Replaces the colours of `kind`, for buttons on a field in a drink's own colour. */
+  colors?: { back: string; front: string };
   style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ label, onPress, kind = 'primary', icon, disabled, style }: Props) {
+export function Button({ label, onPress, kind = 'primary', icon, disabled, colors: own, style }: Props) {
   const theme = useTheme();
-  const colors = {
+  const colors = own ?? {
     primary: { back: brand.lime, front: onBrand },
     secondary: { back: theme.sunken, front: theme.text },
     danger: { back: theme.sunken, front: theme.danger },

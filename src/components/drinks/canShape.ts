@@ -18,3 +18,12 @@ export function inkOn(hex: string): string {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#15151F' : '#FFFFFF';
 }
+
+const chroma = (hex: string) => {
+  const parts = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return Math.max(...parts) - Math.min(...parts);
+};
+
+/** The more colourful of a can's two colours. A black can with green marks gives green. */
+export const signatureColour = ({ base, accent }: { base: string; accent: string }) =>
+  chroma(accent) > chroma(base) ? accent : base;

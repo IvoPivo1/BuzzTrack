@@ -13,8 +13,10 @@ import { View } from 'react-native';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { DiscoveryHost } from '@/features/collection/DiscoveryHost';
 import { AccountProvider } from '@/state/Account';
 import { AppDataProvider, useAppData } from '@/state/AppData';
+import { DiscoveryProvider, useDiscovery } from '@/state/Discovery';
 import { ToastProvider } from '@/state/Toast';
 import { useTheme } from '@/theme/useTheme';
 
@@ -25,7 +27,9 @@ export default function RootLayout() {
     <ToastProvider>
       <AccountProvider>
         <AppDataProvider>
-          <App />
+          <DiscoveryProvider>
+            <App />
+          </DiscoveryProvider>
         </AppDataProvider>
       </AccountProvider>
     </ToastProvider>
@@ -34,6 +38,7 @@ export default function RootLayout() {
 
 function App() {
   const { status, retry } = useAppData();
+  const { discovery } = useDiscovery();
   const theme = useTheme();
   const [fontsLoaded, fontError] = useFonts({
     Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Unbounded_700Bold, Unbounded_800ExtraBold,
@@ -66,16 +71,24 @@ function App() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="account" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
-        <Stack.Screen name="log/index" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="log/[productId]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="my-drink" options={{ presentation: 'modal' }} />
-      </Stack>
+      {/* Screen readers must not wander behind the celebration. */}
+      <View
+        style={{ flex: 1 }}
+        accessibilityElementsHidden={discovery !== null}
+        importantForAccessibility={discovery ? 'no-hide-descendants' : 'auto'}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="log/index" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="log/[productId]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="collected/[key]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="my-drink" options={{ presentation: 'modal' }} />
+        </Stack>
+      </View>
+      <DiscoveryHost />
       <ToastHost />
     </View>
   );

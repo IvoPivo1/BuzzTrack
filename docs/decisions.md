@@ -46,6 +46,22 @@ out and the screen says how many were left out. `0` means caffeine free or free 
 on the phone, so it is right without a connection. In the database, triggers recount
 `user_product_collection` whenever entries change.
 
+**Achievements are derived too**, from the number of different drinks and brands, never from how
+many drinks or how much caffeine. Deleting a drink takes back what it earned. The rules exist
+twice, in `src/domain/achievements.ts` for the phone and in the `achievements` migration for
+`user_achievements`, so change both together. Own drinks count towards achievements, but not
+towards the catalogue percentage.
+
+**Sample drinks leave the collection at the first real drink**, so finding cans starts at zero.
+
+**A discovery is celebrated only on the phone that logs it**, and never when drinks arrive
+through sync. The celebration is drawn over the app in the root layout, not as a `Modal`,
+because iOS can't open one while the log sheet is still closing.
+
+**Flavours are grouped by words** (`flavourFamilies`), so a drink added to the catalogue lands in
+the right filter without extra data. There is no sugar free filter: the catalogue doesn't say it
+for every drink, and a filter that misses some would mislead.
+
 **Averages start at the first logged drink**, not at the start of the period. Weekly and
 monthly averages appear only after 7 and 28 days.
 

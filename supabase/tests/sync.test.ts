@@ -84,6 +84,8 @@ describe('against a real Supabase', () => {
 
     const { data: collection } = await one.client.from('user_product_collection').select('product_id, custom_product_id, total_count');
     expect(collection).toEqual([{ product_id: null, custom_product_id: own.id, total_count: 1 }]);
+    const { data: achievements } = await one.client.from('user_achievements').select('achievement_id');
+    expect(achievements).toEqual([{ achievement_id: 'first-discovery' }]);
 
     await stranger.sync();
     expect(stranger.data.entries).toEqual([]);

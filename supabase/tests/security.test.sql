@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(52);
+select plan(62);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -78,11 +78,41 @@ select throws_ok($$insert into products (id, brand, name, volume_ml, art) values
 select throws_ok($$delete from products$$, '42501', null, 'the catalogue cannot be deleted');
 select lives_ok($$update users set display_name = 'Ada', edited_at = now()$$, 'A can change their name');
 
+-- Achievements follow the number of different drinks and nothing else.
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000c', 'c@example.com');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+create function pg_temp.earned() returns text[] language sql as $$
+  select coalesce(array_agg(achievement_id order by achievement_id), '{}') from user_achievements;
+$$;
+select is(pg_temp.earned(), '{}', 'a new user has no achievements');
+insert into drink_entries (user_id, id, product_id, product, consumed_at, local_date, local_time, volume_ml, note, edited_at)
+  select '00000000-0000-0000-0000-00000000000c', 'm' || n, id, jsonb_build_object('brand', brand, 'name', name),
+    timestamptz '2026-01-01 12:00Z' + n * interval '1 day', date '2026-01-01' + n::int, '12:00', 500, '', now()
+  from (select *, row_number() over (order by id) as n from products where brand = 'Monster Energy') p where n <= 9;
+select is(pg_temp.earned(), '{first-discovery}', 'nine Monsters are not ten');
+insert into drink_entries (user_id, id, product_id, product, consumed_at, local_date, local_time, volume_ml, note, edited_at)
+  select user_id, 'again' || n, product_id, product, consumed_at, local_date, local_time, volume_ml, note, edited_at
+  from drink_entries, generate_series(1, 40) n where id = 'm1';
+select is(pg_temp.earned(), '{first-discovery}', 'drinking the same one again earns nothing');
+insert into drink_entries (user_id, id, product_id, product, consumed_at, local_date, local_time, volume_ml, note, edited_at)
+  select '00000000-0000-0000-0000-00000000000c', 'n' || n, id, jsonb_build_object('brand', brand, 'name', name),
+    timestamptz '2026-02-01 12:00Z' + n * interval '1 day', date '2026-02-01' + n::int, '12:00', 500, '', now()
+  from (select *, row_number() over (order by brand <> 'Monster Energy', brand, id) as n from products
+    where id not in (select product_id from drink_entries where product_id is not null)) p where n <= 41;
+select is(pg_temp.earned(), '{brand-explorer,energy-expert,first-discovery,monster-collector,variety-hunter}', '50 drinks earn five achievements');
+select is((select unlocked_at from user_achievements where achievement_id = 'monster-collector'), timestamptz '2026-02-02 12:00Z', 'it is dated by the drink that reached the goal');
+update drink_entries set deleted_at = now(), edited_at = now() + interval '2 seconds' where id = 'n1';
+select ok(not pg_temp.earned() @> '{energy-expert}', 'deleting a drink takes back what it earned');
+select throws_ok($$delete from user_achievements$$, '42501', null, 'achievements cannot be removed by the app');
+select throws_ok($$select private.refresh_achievements('00000000-0000-0000-0000-00000000000c')$$, '42501', null, 'the app cannot call the helper');
+
 -- User B sees nothing of A's.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is((select count(*)::int from drink_entries), 0, 'B sees none of A''s drinks');
 select is((select count(*)::int from custom_products), 0, 'B sees none of A''s own products');
 select is((select count(*)::int from user_product_collection), 0, 'B sees none of A''s collection');
+select is((select count(*)::int from user_achievements), 0, 'B sees none of the achievements of others');
 select is((select array_agg(display_name) from users), array[''], 'B sees only their own profile');
 select is((select count(*)::int from user_preferences), 1, 'B sees only their own preferences');
 select lives_ok($$select pg_temp.log_drink('00000000-0000-0000-0000-00000000000b', 'e1', null, '2026-03-01')$$, 'B can use an id that A uses');
@@ -113,6 +143,8 @@ select throws_ok($$select delete_account()$$, '42501', null, 'deleting an accoun
 
 -- Deleting an account removes everything that belongs to it and nothing else.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update drink_entries set product_id = null, custom_product_id = 'custom-1', edited_at = now() + interval '3 seconds' where id = 'e1';
+select is(pg_temp.earned(), '{first-discovery}', 'a drink of your own counts too');
 select lives_ok($$select delete_account()$$, 'A can delete their account');
 reset role;
 select is(
@@ -120,7 +152,8 @@ select is(
   + (select count(*)::int from users where id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from custom_products where user_id = '00000000-0000-0000-0000-00000000000a')
-  + (select count(*)::int from user_product_collection where user_id = '00000000-0000-0000-0000-00000000000a'),
+  + (select count(*)::int from user_product_collection where user_id = '00000000-0000-0000-0000-00000000000a')
+  + (select count(*)::int from user_achievements where user_id = '00000000-0000-0000-0000-00000000000a'),
   0, 'nothing of A is left');
 select is((select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000b'), 1, 'B is untouched');
 
