@@ -4,21 +4,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Logo } from '@/components/brand/Logo';
 import { FillCan } from '@/components/drinks/FillCan';
-import { IconButton } from '@/components/ui/IconButton';
+import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { formatMg, formatMoney, formatVolume } from '@/domain/format';
 import type { Totals } from '@/domain/stats';
+import { Avatar } from '@/features/profile/Avatar';
 import { brand, gutter, maxContentWidth, onBrand, radius, space } from '@/theme/tokens';
 
 interface Props {
   today: Totals;
   referenceMg: number;
   name: string;
+  avatar: string | null;
 }
 
 const CAN = 236;
 
-export function TodayHero({ today, referenceMg, name }: Props) {
+export function TodayHero({ today, referenceMg, name, avatar }: Props) {
   const insets = useSafeAreaInsets();
   const over = today.caffeineMg > referenceMg;
   const unknown = today.unknownCaffeine;
@@ -34,7 +36,9 @@ export function TodayHero({ today, referenceMg, name }: Props) {
       <View style={styles.content}>
         <View style={styles.header}>
           <Logo color={onBrand} bolt={brand.lime} />
-          <IconButton icon="person" label="Profile and settings" onPress={() => router.push('/profile')} background={onBrand} color={brand.lime} />
+          <Tappable accessibilityLabel="Profile and settings" onPress={() => router.push('/profile')}>
+            <Avatar uri={avatar} size={44} background={onBrand} color={brand.lime} />
+          </Tappable>
         </View>
 
         <View style={styles.main}>

@@ -52,7 +52,7 @@ export default function Home() {
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.background }}
       contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
-      <TodayHero today={summary.today} referenceMg={preferences.caffeineReferenceMg} name={preferences.displayName} />
+      <TodayHero today={summary.today} referenceMg={preferences.caffeineReferenceMg} name={preferences.displayName} avatar={preferences.avatar} />
       <View style={{ padding: gutter, paddingTop: space.xl }}>
         <View style={{ width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.xxl }}>
           <SampleNotice />

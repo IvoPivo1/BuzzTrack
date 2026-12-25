@@ -45,6 +45,8 @@ await Promise.all([
   // Android masks adaptive icons to the middle 66%.
   png('android-icon-foreground', { scale: 0.56, canColor: NIGHT }, 1024),
   png('android-icon-monochrome', { scale: 0.56, canColor: '#FFFFFF' }, 1024),
+  // Android shows only the shape, in one colour.
+  png('android-icon-notification', { scale: 0.9, canColor: '#FFFFFF' }, 96),
   png('splash-icon', { scale: 1, canColor: NIGHT }, 1024),
   png('favicon', { scale: 0.92, canColor: NIGHT, boltColor: LIME, background: LIME }, 64),
 ]);

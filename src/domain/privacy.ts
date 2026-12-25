@@ -1,0 +1,56 @@
+/**
+ * The privacy policy. The app shows it, and `npm run site` makes the web page the app stores
+ * ask for from the same text. Update it together with anything that changes what is stored or sent.
+ */
+export const PRIVACY_UPDATED = '25 December 2026';
+
+export const PRIVACY: readonly { title: string; text: readonly string[] }[] = [
+  {
+    title: 'In short',
+    text: [
+      'BuzzTrack stores what you log so it can show it to you. There are no ads, no tracking and no analytics, and nothing is sold.',
+      'You can use the app without an account. Then your drinks stay on your phone.',
+    ],
+  },
+  {
+    title: 'What is stored',
+    text: [
+      'On your phone: the drinks you log with their time, size, caffeine, price and notes, the drinks you add yourself, your collection, and your settings, name and picture if you enter them.',
+      'With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one.',
+      'With the scanner: what the AI recognised and which drink you then logged, so its accuracy can be checked, and how many scans you made that day, to limit costs. The photo itself is not stored by BuzzTrack.',
+    ],
+  },
+  {
+    title: 'Who handles it',
+    text: [
+      'Supabase runs the database and sign-in. The database is in Stockholm, in the EU.',
+      'OpenAI receives a photo when you scan a drink, and nothing about who you are. It is asked not to store the photo, but may keep it for up to 30 days to detect abuse. This can happen outside the EU.',
+      'An email service delivers the codes for confirming your address and resetting your password.',
+      'When you share your Wrapped or an export, you choose the app that receives it.',
+    ],
+  },
+  {
+    title: 'Why it is allowed',
+    text: [
+      'Your drinks, account and scans are handled to give you the service you asked for. The limit on scans protects the service from misuse. You decide about the camera, photos and notifications, and can change your mind in the phone settings.',
+    ],
+  },
+  {
+    title: 'How long',
+    text: [
+      'Until you delete it. "Delete all my data" in the profile erases your log. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.',
+      'The daily scan count is removed when someone scans on a later day. A drink you delete leaves an empty marker without content, so that your other phones delete it too.',
+    ],
+  },
+  {
+    title: 'Your rights',
+    text: [
+      'You can see, correct, export and delete your data in the app. You can also ask the developer for help with any of this, or object to how your data is used. The contact address is on BuzzTrack\'s page in the App Store and Google Play.',
+      'If you live in the EU you can complain to your data protection authority. In Sweden that is Integritetsskyddsmyndigheten, imy.se.',
+    ],
+  },
+  {
+    title: 'Age',
+    text: ['BuzzTrack is made for people aged 16 and over. Energy drinks are not suitable for children.'],
+  },
+];

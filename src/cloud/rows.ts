@@ -142,13 +142,14 @@ export interface PreferencesRow {
   currency: Currency;
   theme: ThemePreference;
   edited_at: string;
-  users: { display_name: string };
+  users: { display_name: string; avatar: string | null };
 }
 
 export const preferencesFrom = (row: PreferencesRow): { at: string; value: Preferences } => ({
   at: iso(row.edited_at),
   value: {
     displayName: row.users.display_name,
+    avatar: row.users.avatar,
     caffeineReferenceMg: row.caffeine_reference_mg,
     currency: row.currency,
     theme: row.theme,

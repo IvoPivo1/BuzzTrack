@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(62);
+select plan(67);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -77,6 +77,10 @@ select throws_ok($$update products set caffeine_mg = 1$$, '42501', null, 'the ca
 select throws_ok($$insert into products (id, brand, name, volume_ml, art) values ('x', 'x', 'x', 1, '{}')$$, '42501', null, 'the catalogue cannot be added to');
 select throws_ok($$delete from products$$, '42501', null, 'the catalogue cannot be deleted');
 select lives_ok($$update users set display_name = 'Ada', edited_at = now()$$, 'A can change their name');
+select lives_ok($$update users set avatar = 'data:image/jpeg;base64,/9j/AAAA', edited_at = now()$$, 'A can add a picture');
+select throws_ok($$update users set avatar = 'https://example.com/a.jpg'$$, '23514', null, 'a picture cannot be a link');
+select throws_ok($$update users set avatar = 'data:image/jpeg;base64,' || repeat('A', 60000)$$, '23514', null, 'a picture cannot be large');
+select throws_ok($$update users set created_at = now()$$, '42501', null, 'the rest of the profile cannot be changed');
 
 -- Achievements follow the number of different drinks and nothing else.
 reset role;
@@ -114,6 +118,7 @@ select is((select count(*)::int from custom_products), 0, 'B sees none of A''s o
 select is((select count(*)::int from user_product_collection), 0, 'B sees none of A''s collection');
 select is((select count(*)::int from user_achievements), 0, 'B sees none of the achievements of others');
 select is((select array_agg(display_name) from users), array[''], 'B sees only their own profile');
+select is((select count(*)::int from users where avatar is not null), 0, 'B does not see the picture of A');
 select is((select count(*)::int from user_preferences), 1, 'B sees only their own preferences');
 select lives_ok($$select pg_temp.log_drink('00000000-0000-0000-0000-00000000000b', 'e1', null, '2026-03-01')$$, 'B can use an id that A uses');
 

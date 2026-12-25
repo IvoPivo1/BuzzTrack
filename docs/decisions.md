@@ -123,5 +123,21 @@ few hundred products. With thousands, ask for the brand first and send only its 
 does not include. Expo SDK 58 bundles `@shopify/react-native-skia` 2.14. On the web, Skia
 loads on demand (`LazyBarPlot.web.tsx`).
 
+**The profile picture is a small text value in the profile row**, not a file in Supabase Storage. At 240
+pixels it is about 10 kB. The existing sync, access rules and account deletion then cover it, and no
+picture can be left behind or reached by a guessed address.
+
+**Reminders are made by the phone**, not sent from a server, so they need no push service and work
+without an account. The settings stay on the phone, because permission is given per phone. The texts ask
+to log, never to drink. `expo-notifications` loads only when someone uses reminders.
+
+**An export leaves through the phone's share sheet.** The spreadsheet uses semicolons and decimal commas,
+which Excel expects on European computers. The JSON file holds everything.
+
+**The privacy policy has one source,** `src/domain/privacy.ts`, for the app and the web page.
+
+**iPhone and Android phones first.** The app runs on iPads in iPhone size. Real iPad support can be added
+later, but the App Store doesn't allow taking it away again.
+
 **Sample drinks are marked.** They fill the app on first launch, carry `isSample`, and can
 be removed without touching real entries.
