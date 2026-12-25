@@ -13,6 +13,7 @@ import { View } from 'react-native';
 
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ToastHost } from '@/components/ui/ToastHost';
+import { AccountProvider } from '@/state/Account';
 import { AppDataProvider, useAppData } from '@/state/AppData';
 import { ToastProvider } from '@/state/Toast';
 import { useTheme } from '@/theme/useTheme';
@@ -22,9 +23,11 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 export default function RootLayout() {
   return (
     <ToastProvider>
-      <AppDataProvider>
-        <App />
-      </AppDataProvider>
+      <AccountProvider>
+        <AppDataProvider>
+          <App />
+        </AppDataProvider>
+      </AccountProvider>
     </ToastProvider>
   );
 }
@@ -66,6 +69,7 @@ function App() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.background } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="account" options={{ presentation: 'modal' }} />
         <Stack.Screen name="log/index" options={{ presentation: 'modal' }} />
         <Stack.Screen name="log/[productId]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />

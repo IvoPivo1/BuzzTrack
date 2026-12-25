@@ -14,7 +14,9 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { formatMg } from '@/domain/format';
 import { MAX_CAFFEINE_REFERENCE_MG, MIN_CAFFEINE_REFERENCE_MG, type ThemePreference } from '@/domain/types';
+import { AccountSection } from '@/features/profile/AccountSection';
 import { goBack } from '@/navigation';
+import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
 import { useToast } from '@/state/Toast';
 import { haptics } from '@/theme/haptics';
@@ -30,10 +32,11 @@ const THEMES = [
 export default function Profile() {
   const {
     preferences, updatePreferences, customProducts, hasSampleData, loadSampleData, clearSampleData, deleteAllData,
+    deleteAccount,
   } = useAppData();
   const { showToast } = useToast();
-  const [asking, setAsking] = useState(false);
-  const [name, setName] = useState(preferences.displayName);
+  const { account } = useAccount();
+  const [asking, setAsking] = useState<'data' | 'account' | null>(null);
   const level = preferences.caffeineReferenceMg;
 
   const setLevel = (mg: number) => {
@@ -43,16 +46,9 @@ export default function Profile() {
 
   return (
     <Screen title="Profile" action={<IconButton icon="close" label="Close" onPress={goBack} />}>
-      <Field
-        label="Your name"
-        placeholder="Optional"
-        value={name}
-        onChangeText={setName}
-        onEndEditing={() => updatePreferences({ displayName: name.trim() })}
-        onBlur={() => updatePreferences({ displayName: name.trim() })}
-        maxLength={24}
-        autoComplete="given-name"
-      />
+      <AccountSection />
+      {/* The key resets the field when another phone or another account changes the name. */}
+      <NameField key={preferences.displayName} saved={preferences.displayName} onSave={(displayName) => updatePreferences({ displayName })} />
 
       <Section title="Your caffeine level">
         <Card>
@@ -92,35 +88,74 @@ export default function Profile() {
       </Section>
 
       <Section title="Your data">
-        <Text tone="textMuted">Everything is stored on this phone only. Deleting the app deletes your drinks too.</Text>
+        <Text tone="textMuted">
+          {account
+            ? 'Your drinks are on this phone and in your account.'
+            : 'Everything is stored on this phone only. Deleting the app deletes your drinks too.'}
+        </Text>
         <View style={{ gap: space.sm }}>
-          <Button
-            label={hasSampleData ? 'Remove sample drinks' : 'Add sample drinks'}
-            kind="secondary"
-            onPress={() => {
-              if (hasSampleData) clearSampleData();
-              else loadSampleData();
-              showToast({ text: hasSampleData ? 'Sample drinks removed' : 'Sample drinks added' });
-            }}
-          />
-          <Button label="Delete all my data" kind="danger" onPress={() => setAsking(true)} />
+          {account ? null : (
+            <Button
+              label={hasSampleData ? 'Remove sample drinks' : 'Add sample drinks'}
+              kind="secondary"
+              onPress={() => {
+                if (hasSampleData) clearSampleData();
+                else loadSampleData();
+                showToast({ text: hasSampleData ? 'Sample drinks removed' : 'Sample drinks added' });
+              }}
+            />
+          )}
+          <Button label="Delete all my data" kind="danger" onPress={() => setAsking('data')} />
+          {account ? <Button label="Delete my account" kind="danger" onPress={() => setAsking('account')} /> : null}
         </View>
       </Section>
 
       <ConfirmDialog
-        visible={asking}
+        visible={asking === 'data'}
         title="Delete all your data?"
-        message="Every drink, every drink you added and your settings will be erased from this phone. This can't be undone."
+        message={`Every drink, every drink you added and your settings will be erased from ${account ? 'your account and all your phones' : 'this phone'}. This can't be undone.`}
         confirmLabel="Delete everything"
-        onCancel={() => setAsking(false)}
+        onCancel={() => setAsking(null)}
         onConfirm={() => {
-          setAsking(false);
+          setAsking(null);
           deleteAllData();
-          setName('');
           haptics.warn();
           showToast({ text: 'All data deleted' });
         }}
       />
+      <ConfirmDialog
+        visible={asking === 'account'}
+        title="Delete your account?"
+        message={`The account ${account?.email ?? ''} and every drink in it will be erased, here and on your other phones. This can't be undone.`}
+        confirmLabel="Delete account"
+        onCancel={() => setAsking(null)}
+        onConfirm={async () => {
+          setAsking(null);
+          const deleted = await deleteAccount();
+          haptics.warn();
+          showToast(
+            deleted
+              ? { text: 'Account deleted' }
+              : { text: "Your account couldn't be deleted", detail: 'Check your internet and try again' },
+          );
+        }}
+      />
     </Screen>
+  );
+}
+
+function NameField({ saved, onSave }: { saved: string; onSave: (name: string) => void }) {
+  const [name, setName] = useState(saved);
+  return (
+    <Field
+      label="Your name"
+      placeholder="Optional"
+      value={name}
+      onChangeText={setName}
+      onEndEditing={() => onSave(name.trim())}
+      onBlur={() => onSave(name.trim())}
+      maxLength={24}
+      autoComplete="given-name"
+    />
   );
 }

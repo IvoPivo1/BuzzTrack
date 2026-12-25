@@ -31,7 +31,7 @@ export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { entries, products, catalogue, preferences } = useAppData();
+  const { entries, products, catalogue, preferences, sync } = useAppData();
 
   const summary = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
@@ -53,7 +53,9 @@ export default function Home() {
       <View style={{ padding: gutter, paddingTop: space.xl }}>
         <View style={{ width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.xxl }}>
           <SampleNotice />
-          {entries.length === 0 ? (
+          {sync.restoring ? (
+            <EmptyState title="Getting your drinks" message="Your log and collection are on their way to this phone." />
+          ) : entries.length === 0 ? (
             <EmptyState
               title="What's your first drink?"
               message="Pick it from the list and your week, spending and collection start filling in here."

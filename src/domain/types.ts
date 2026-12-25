@@ -1,7 +1,6 @@
 /**
- * Core domain types. They mirror the tables planned for Supabase (products,
- * custom_products, drink_entries, user_preferences) so the storage layer can be
- * swapped without touching screens.
+ * Core domain types. They mirror the tables in Supabase (products, custom_products,
+ * drink_entries, user_preferences). `cloud/rows.ts` translates between the two.
  */
 
 export type ProductCategory = 'energy' | 'performance' | 'functional';

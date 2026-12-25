@@ -2,48 +2,54 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { yearOf } from '@/domain/dates';
 import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product } from '@/domain/types';
+import { EMPTY_SYNC, type SyncState } from '@/sync/changes';
 
-import { CATALOGUE } from './catalogue';
 import type { Repository } from './repository';
+import { readJson, writeJson } from './storage';
 
-const PREFIX = 'buzztrack/v1/';
-const ENTRIES = `${PREFIX}entries/`;
-const CUSTOM = `${PREFIX}custom-products`;
-const PREFERENCES = `${PREFIX}preferences`;
-const STARTED = `${PREFIX}started`;
-
-async function readJson<T>(key: string, fallback: T): Promise<T> {
-  const text = await AsyncStorage.getItem(key);
-  return text === null ? fallback : (JSON.parse(text) as T);
-}
-
-const writeJson = (key: string, value: unknown) => AsyncStorage.setItem(key, JSON.stringify(value));
+const ROOT = 'buzztrack/v1/';
+const STARTED = `${ROOT}started`;
 
 /**
  * Entries are stored one key per year. Logging a drink then rewrites a single
  * year, and no value grows past Android's 2 MB row limit.
+ *
+ * `accountId` is null for drinks logged without an account. Each account has its own keys,
+ * so two people can use one phone without mixing their logs.
  */
-export const localRepository: Repository = {
-  loadCatalogue: async () => [...CATALOGUE],
-  loadCustomProducts: () => readJson<Product[]>(CUSTOM, []),
-  saveCustomProducts: (products) => writeJson(CUSTOM, products),
+export function createLocalRepository(accountId: string | null): Repository {
+  const prefix = accountId === null ? ROOT : `${ROOT}account/${accountId}/`;
+  const ENTRIES = `${prefix}entries/`;
+  const CUSTOM = `${prefix}custom-products`;
+  const PREFERENCES = `${prefix}preferences`;
+  const SYNC = `${prefix}sync`;
+  const entryKeys = async () => (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(ENTRIES));
 
-  async loadEntries() {
-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(ENTRIES));
-    const years = await Promise.all(keys.map((k) => readJson<DrinkEntry[]>(k, [])));
-    return years.flat();
-  },
+  return {
+    loadCustomProducts: () => readJson<Product[]>(CUSTOM, []),
+    saveCustomProducts: (products) => writeJson(CUSTOM, products),
 
-  async saveEntries(entries, changedYears) {
-    for (const year of changedYears) {
-      const items = entries.filter((e) => yearOf(e.localDate) === year);
-      if (items.length === 0) await AsyncStorage.removeItem(ENTRIES + year);
-      else await writeJson(ENTRIES + year, items);
-    }
-  },
+    async loadEntries() {
+      const years = await Promise.all((await entryKeys()).map((k) => readJson<DrinkEntry[]>(k, [])));
+      return years.flat();
+    },
 
-  loadPreferences: async () => ({ ...DEFAULT_PREFERENCES, ...(await readJson<Partial<Preferences>>(PREFERENCES, {})) }),
-  savePreferences: (preferences) => writeJson(PREFERENCES, preferences),
-  isFirstRun: async () => (await AsyncStorage.getItem(STARTED)) === null,
-  markStarted: () => AsyncStorage.setItem(STARTED, '1'),
-};
+    async saveEntries(entries, changedYears) {
+      for (const year of changedYears) {
+        const items = entries.filter((e) => yearOf(e.localDate) === year);
+        if (items.length === 0) await AsyncStorage.removeItem(ENTRIES + year);
+        else await writeJson(ENTRIES + year, items);
+      }
+    },
+
+    loadPreferences: async () => ({ ...DEFAULT_PREFERENCES, ...(await readJson<Partial<Preferences>>(PREFERENCES, {})) }),
+    savePreferences: (preferences) => writeJson(PREFERENCES, preferences),
+    loadSync: () => readJson<SyncState>(SYNC, EMPTY_SYNC),
+    saveSync: (sync) => writeJson(SYNC, sync),
+    clear: async () => AsyncStorage.multiRemove([...(await entryKeys()), CUSTOM, PREFERENCES, SYNC]),
+  };
+}
+
+/** True until the sample log has been offered once on this phone. */
+export const isFirstRun = async () => (await AsyncStorage.getItem(STARTED)) === null;
+export const markStarted = () => AsyncStorage.setItem(STARTED, '1');
