@@ -39,9 +39,9 @@ export function searchProducts(products: readonly Product[], query: string, bran
 /** Wide groups for browsing, because nearly every drink has a flavour text of its own. */
 const FLAVOUR_WORDS = {
   Classic: ['classic'],
-  Citrus: ['citrus', 'lemon', 'lime', 'orange', 'lemonade'],
-  Berry: ['berry', 'berries', 'strawberry', 'blueberry', 'raspberry', 'cherry', 'red fruit'],
-  Tropical: ['tropical', 'mango', 'pineapple', 'coconut', 'passion', 'guava', 'kiwi', 'cactus'],
+  Citrus: ['citrus', 'lemon', 'lime', 'orange', 'lemonade', 'grapefruit', 'pomelo', 'satsuma', 'sudachi', 'yuzu'],
+  Berry: ['berry', 'berries', 'strawberry', 'blueberry', 'raspberry', 'cherry', 'red fruit', 'juneberry', 'blackcurrant', 'blackberry', 'cranberry', 'salmonberry'],
+  Tropical: ['tropical', 'mango', 'pineapple', 'coconut', 'passion', 'guava', 'kiwi', 'cactus', 'exotic', 'mangosteen', 'papaya', 'rambutan', 'lychee', 'dragon fruit'],
   'Peach and apricot': ['peach', 'nectarine', 'apricot'],
   'Apple and pear': ['apple', 'pear'],
   Melon: ['melon', 'watermelon'],
@@ -65,6 +65,17 @@ export function flavourFamilies(flavour: string): readonly FlavourFamily[] {
     families.set(flavour, result);
   }
   return result;
+}
+
+/** Keeps each brand together. Drinks added later arrive after everything the phone already had. */
+export function groupByBrand(products: readonly Product[]): Product[] {
+  const brands = new Map<string, Product[]>();
+  for (const p of products) {
+    const group = brands.get(p.brand);
+    if (group) group.push(p);
+    else brands.set(p.brand, [p]);
+  }
+  return [...brands.values()].flat();
 }
 
 /** "Mango Loco" becomes ML, "Original" becomes Or. */

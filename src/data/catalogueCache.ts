@@ -1,3 +1,4 @@
+import { groupByBrand } from '@/domain/products';
 import type { Product } from '@/domain/types';
 
 import { CATALOGUE } from './catalogue';
@@ -21,7 +22,7 @@ export interface CataloguePage {
 const load = () => readJson<Cached>(KEY, { products: CATALOGUE, rev: 0 });
 
 /** The last catalogue this phone received, or the bundled one before the first connection. */
-export const loadCatalogue = async () => (await load()).products;
+export const loadCatalogue = async () => groupByBrand((await load()).products);
 
 /** Fetches only what changed since last time. Returns null when nothing did. */
 export async function refreshCatalogue(
@@ -39,7 +40,7 @@ export async function refreshCatalogue(
     if (!page.more) break;
   }
   if (!changed) return null;
-  const products = [...byId.values()];
+  const products = groupByBrand([...byId.values()]);
   await writeJson(KEY, { products, rev } satisfies Cached);
   return products;
 }
