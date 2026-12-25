@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { deleteScans } from '@/cloud/scanner';
 import { ProductRow } from '@/components/drinks/ProductRow';
@@ -112,7 +112,9 @@ export default function Profile() {
         <Text tone="textMuted">
           {account
             ? 'Your drinks are on this phone and in your account.'
-            : 'Everything is stored on this phone only. Deleting the app deletes your drinks too.'}
+            : Platform.OS === 'web'
+              ? 'Everything is stored in this browser only, and some browsers clear it after a week without a visit. Create an account to keep it.'
+              : 'Everything is stored on this phone only. Deleting the app deletes your drinks too.'}
         </Text>
         <View style={{ gap: space.sm }}>
           <Button label="Export for a spreadsheet" kind="secondary" icon="download-outline" disabled={!hasOwnData} onPress={() => void exportAs('csv')} />

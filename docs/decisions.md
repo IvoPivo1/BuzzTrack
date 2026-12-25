@@ -123,6 +123,10 @@ few hundred products. With thousands, ask for the brand first and send only its 
 does not include. Expo SDK 58 bundles `@shopify/react-native-skia` 2.14. On the web, Skia
 loads on demand (`LazyBarPlot.web.tsx`).
 
+**The web version opens the camera itself** (`LiveCamera.web.tsx`). `expo-camera` takes what the browser
+gives, often 640 by 480, which is too little to read a can. Photos are also shrunk without a full-size
+copy there, because Safari limits how large a canvas can be.
+
 **The profile picture is a small text value in the profile row**, not a file in Supabase Storage. At 240
 pixels it is about 10 kB. The existing sync, access rules and account deletion then cover it, and no
 picture can be left behind or reached by a guessed address.

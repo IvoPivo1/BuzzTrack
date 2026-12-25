@@ -256,7 +256,7 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
             </View>
           ) : (
             <Text variant="small" color="#FFFFFF" style={{ textAlign: 'center' }}>
-              Open BuzzTrack on your phone to share or save this picture.
+              Take a screenshot to keep or share this picture.
             </Text>
           )}
           <View style={styles.links}>

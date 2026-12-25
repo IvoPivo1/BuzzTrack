@@ -1,4 +1,3 @@
-import { CameraView } from 'expo-camera';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -7,9 +6,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from '@/components/ui/IconButton';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
+import type { PhotoSource } from '@/features/photos/toJpeg';
 import { haptics } from '@/theme/haptics';
 import { brand, gutter, radius, space } from '@/theme/tokens';
 
+import { LiveCamera, type LiveCameraRef } from './LiveCamera';
 import { ScanFrame } from './ScanFrame';
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
   /** The photo being read. Shown instead of the live picture. */
   photoUri: string | null;
   reading: boolean;
-  onPhoto: (photo: { uri: string; width: number; height: number }) => void;
+  onPhoto: (photo: PhotoSource) => void;
   onCameraError: () => void;
   onLibrary: () => void;
   onList: () => void;
@@ -30,8 +31,9 @@ const GLASS = 'rgba(21,21,31,0.62)';
 export function Viewfinder({ active, photoUri, reading, onPhoto, onCameraError, onLibrary, onList, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const camera = useRef<CameraView>(null);
+  const camera = useRef<LiveCameraRef>(null);
   const [ready, setReady] = useState(false);
+  const [canLight, setCanLight] = useState(true);
   const [torch, setTorch] = useState(false);
   const [taking, setTaking] = useState(false);
 
@@ -40,7 +42,7 @@ export function Viewfinder({ active, photoUri, reading, onPhoto, onCameraError, 
     setTaking(true);
     haptics.tap();
     try {
-      onPhoto(await camera.current.takePictureAsync({ quality: 0.8 }));
+      onPhoto(await camera.current.takePicture());
     } catch {
       onCameraError();
     } finally {
@@ -53,20 +55,21 @@ export function Viewfinder({ active, photoUri, reading, onPhoto, onCameraError, 
     <View style={styles.fill}>
       {photoUri ? <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} /> : null}
       {active && !photoUri ? (
-        <CameraView
+        <LiveCamera
           ref={camera}
-          style={StyleSheet.absoluteFill}
-          facing="back"
-          enableTorch={torch}
-          onCameraReady={() => setReady(true)}
-          onMountError={onCameraError}
+          torch={torch}
+          onReady={(light) => {
+            setReady(true);
+            setCanLight(light);
+          }}
+          onError={onCameraError}
         />
       ) : null}
 
       <View style={[styles.layer, { paddingTop: insets.top + space.md, paddingBottom: insets.bottom + space.lg }]}>
         <View style={styles.row}>
           <IconButton icon="close" label={reading ? 'Cancel' : 'Close'} background={GLASS} color={brand.mist} onPress={onClose} />
-          {reading ? null : (
+          {reading || !canLight ? null : (
             <IconButton
               icon={torch ? 'flash' : 'flash-off'}
               label={torch ? 'Turn light off' : 'Turn light on'}
