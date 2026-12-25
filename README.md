@@ -26,6 +26,7 @@ the computer must be on the same Wi-Fi. Press `w` to open it in a browser instea
 | `npm run lint` | ESLint |
 | `npm run test:cloud` | Sync and the scan function against a real Supabase, see `supabase/tests` |
 | `npx supabase test db` | Database rules: who can read and change what |
+| `npm run site` | Makes the privacy and account deletion pages in `docs` from `src/domain/privacy.ts` |
 | `npm run brand` | Renders the logo and app icons from the paths in `src/components/brand/mark.ts` |
 
 ## Accounts and sync
@@ -53,6 +54,31 @@ key in the Supabase dashboard under Edge Functions > Secrets, as `OPENAI_API_KEY
 start it. To see how often the real AI is right, compare `result` with `confirmed_product_id` in
 the `drink_scans` table.
 
+## Store builds
+
+Builds are made on Expo's servers (EAS), so an iPhone build needs no Mac. `eas.json` has two profiles:
+`preview` makes a file to install directly on an Android phone, `production` is for the stores.
+
+Once per project, with `.env` filled in:
+
+```
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest env:push --environment production --path .env
+```
+
+The last line gives the build servers the two public Supabase values. `.env` is not in the repository, and
+a build without them stops with a message, because the app would have no accounts or scanner. Then:
+
+```
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform all --profile production
+npx eas-cli@latest submit --platform ios
+```
+
+The texts, privacy answers and age answers for both stores are in [docs/store-listing.md](docs/store-listing.md).
+The app ids `com.buzztrack.app` in `app.json` can't be changed after the first release.
+
 ## Where things are
 
 ```
@@ -72,8 +98,8 @@ Design and architecture choices are explained in [docs/decisions.md](docs/decisi
 
 ## Status
 
-Phase 5 of 6, advanced statistics and the yearly Wrapped. Testing, polish and store builds (Phase 6)
-come next.
+Phase 6 of 6. The app is complete and set up for store builds. Before a public release: an own email
+service, tests on real iPhones and Android phones, and the caffeine check below.
 
 BuzzTrack is not affiliated with any drink brand. Brand names are used only to
 identify products, and the can pictures are our own illustrations. Caffeine values

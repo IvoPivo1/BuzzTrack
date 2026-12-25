@@ -12,6 +12,7 @@
     "expo": "~58.1.5",
     "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
+    "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
@@ -20,6 +21,7 @@
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.18",
     "expo-media-library": "~58.0.15",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
     "expo-sharing": "~58.0.25",
     "expo-splash-screen": "~58.0.16",
@@ -58,7 +60,9 @@
     "test": "jest",
     "brand": "node scripts/render-brand.mjs",
     "postinstall": "node scripts/copy-canvaskit.mjs",
-    "test:cloud": "jest --config jest.cloud.config.js"
+    "test:cloud": "jest --config jest.cloud.config.js",
+    "eas-build-pre-install": "node scripts/check-build-env.mjs",
+    "site": "node scripts/render-site.mjs"
   },
   "private": true,
   "jest": {

@@ -56,7 +56,7 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Sy
     pushEntries: (records) => push('drink_entries', records.map((r) => entryToRow(userId, r))),
     pushProducts: (records) => push('custom_products', records.map((r) => customProductToRow(userId, r))),
     async pushPreferences(at, value) {
-      await read(client.from('users').update({ display_name: value.displayName, edited_at: at }).eq('id', userId));
+      await read(client.from('users').update({ display_name: value.displayName, avatar: value.avatar, edited_at: at }).eq('id', userId));
       await read(
         client
           .from('user_preferences')
@@ -70,7 +70,7 @@ export function createSupabaseRemote(client: SupabaseClient, userId: string): Sy
       pageOf(await pull<CustomProductRow>('custom_products', afterRev, limit), afterRev, limit, customProductFrom),
     async pullPreferences() {
       const row = await read<PreferencesRow | null>(
-        client.from('user_preferences').select('*, users(display_name)').eq('user_id', userId).maybeSingle(),
+        client.from('user_preferences').select('*, users(display_name, avatar)').eq('user_id', userId).maybeSingle(),
       );
       // Every account has this row from the moment it exists.
       if (!row) throw new SyncError('signed-out', 'account not found');

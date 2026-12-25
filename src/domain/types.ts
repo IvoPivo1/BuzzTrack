@@ -69,6 +69,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export interface Preferences {
   displayName: string;
+  /** Small square JPEG as a data URL, so it travels with the other settings. null shows an icon instead. */
+  avatar: string | null;
   caffeineReferenceMg: number;
   currency: Currency;
   theme: ThemePreference;
@@ -76,6 +78,7 @@ export interface Preferences {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   displayName: '',
+  avatar: null,
   caffeineReferenceMg: 400,
   currency: 'SEK',
   theme: 'system',

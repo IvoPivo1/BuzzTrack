@@ -12,6 +12,11 @@
  * read the can rather than showing a guess. These are secondary sources: check
  * them against the manufacturers' labels before a public release.
  *
+ * Checked against a second source on 2026-12-25: Red Bull 250 ml (redbull.com), Celsius Citron
+ * Lime and NOCCO Focus Black Orange (apotea.se), NOCCO Caribbean (ocado.com). NOCCO also sells
+ * a caffeine free "Caribbean BCAA+", which is not in this list. Prime Ice Pop has 140 mg in the
+ * United Kingdom, but the Swedish can of Original has 99, so it stays unknown here.
+ *
  * Prices are rough shelf prices in SEK, meant only as an editable starting point.
  * Can colours are our own illustration, not the brands' packaging.
  */

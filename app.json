@@ -9,11 +9,17 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.buzztrack.app",
-      "supportsTablet": true
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.buzztrack.app",
-      "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#C6F36A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -48,7 +54,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "BuzzTrack recognises a drink in the photo you choose.",
+          "photosPermission": "BuzzTrack uses only the photo you choose, to recognise a drink or as your profile picture.",
           "cameraPermission": "BuzzTrack uses the camera to recognise the drink you are holding.",
           "microphonePermission": false
         }
@@ -56,9 +62,17 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "BuzzTrack recognises a drink in the photo you choose.",
+          "photosPermission": "BuzzTrack uses only the photo you choose, to recognise a drink or as your profile picture.",
           "savePhotosPermission": "BuzzTrack saves your yearly recap to your photos when you ask it to.",
           "granularPermissions": []
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-notification.png",
+          "color": "#8B5CF6",
+          "enableRemoteNotifications": false
         }
       ]
     ],

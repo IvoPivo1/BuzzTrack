@@ -15,7 +15,12 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { formatMg } from '@/domain/format';
 import { MAX_CAFFEINE_REFERENCE_MG, MIN_CAFFEINE_REFERENCE_MG, type ThemePreference } from '@/domain/types';
+import { exportFiles } from '@/domain/exportData';
 import { AccountSection } from '@/features/profile/AccountSection';
+import { PictureCard } from '@/features/profile/PictureCard';
+import { RemindersSection } from '@/features/profile/RemindersSection';
+import { shareFile } from '@/features/profile/shareFile';
+import { cancelReminders } from '@/features/reminders/reminders';
 import { goBack } from '@/navigation';
 import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
@@ -32,13 +37,25 @@ const THEMES = [
 
 export default function Profile() {
   const {
-    preferences, updatePreferences, customProducts, hasSampleData, loadSampleData, clearSampleData, deleteAllData,
+    preferences, updatePreferences, entries, customProducts, hasSampleData, loadSampleData, clearSampleData, deleteAllData,
     deleteAccount,
   } = useAppData();
   const { showToast } = useToast();
   const { account } = useAccount();
   const [asking, setAsking] = useState<'data' | 'account' | null>(null);
+  const [remindersKey, setRemindersKey] = useState(0);
   const level = preferences.caffeineReferenceMg;
+
+  const hasOwnData = customProducts.length > 0 || entries.some((e) => !e.isSample);
+
+  const exportAs = async (format: 'csv' | 'json') => {
+    const file = exportFiles[format]({ entries, customProducts, preferences }, new Date());
+    try {
+      if ((await shareFile(file)) === 'unavailable') showToast({ text: "This phone can't share files" });
+    } catch {
+      showToast({ text: "The file couldn't be made", detail: 'Check the free storage on this phone, then try again' });
+    }
+  };
 
   const setLevel = (mg: number) => {
     haptics.tap();
@@ -48,6 +65,7 @@ export default function Profile() {
   return (
     <Screen title="Profile" action={<IconButton icon="close" label="Close" onPress={goBack} />}>
       <AccountSection />
+      <PictureCard avatar={preferences.avatar} onChange={(avatar) => updatePreferences({ avatar })} />
       {/* The key resets the field when another phone or another account changes the name. */}
       <NameField key={preferences.displayName} saved={preferences.displayName} onSave={(displayName) => updatePreferences({ displayName })} />
 
@@ -75,6 +93,8 @@ export default function Profile() {
         <Segmented label="Appearance" options={THEMES} value={preferences.theme} onChange={(theme) => updatePreferences({ theme })} />
       </Section>
 
+      <RemindersSection key={remindersKey} />
+
       <Section title="Drinks you added">
         <View style={{ gap: space.sm }}>
           {customProducts.length === 0 ? (
@@ -95,6 +115,13 @@ export default function Profile() {
             : 'Everything is stored on this phone only. Deleting the app deletes your drinks too.'}
         </Text>
         <View style={{ gap: space.sm }}>
+          <Button label="Export for a spreadsheet" kind="secondary" icon="download-outline" disabled={!hasOwnData} onPress={() => void exportAs('csv')} />
+          <Button label="Export everything (JSON)" kind="secondary" icon="download-outline" disabled={!hasOwnData} onPress={() => void exportAs('json')} />
+          {hasOwnData ? null : (
+            <Text variant="small" tone="textMuted">
+              You can export once you have logged a drink of your own. Sample drinks are left out.
+            </Text>
+          )}
           {account ? null : (
             <Button
               label={hasSampleData ? 'Remove sample drinks' : 'Add sample drinks'}
@@ -111,6 +138,11 @@ export default function Profile() {
         </View>
       </Section>
 
+      <Section title="Privacy">
+        <Text tone="textMuted">No ads, no tracking, and nothing is sold. You can read what is stored, where, and for how long.</Text>
+        <Button label="How BuzzTrack uses your data" kind="secondary" icon="shield-checkmark-outline" onPress={() => router.push('/privacy')} />
+      </Section>
+
       <ConfirmDialog
         visible={asking === 'data'}
         title="Delete all your data?"
@@ -120,6 +152,8 @@ export default function Profile() {
         onConfirm={async () => {
           setAsking(null);
           deleteAllData();
+          void cancelReminders();
+          setRemindersKey((n) => n + 1);
           haptics.warn();
           const scansGone = account === null || (await deleteScans(account.id));
           showToast(
