@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(67);
+select plan(96);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -140,11 +140,55 @@ reset role;
 select is((select count(*)::int from drink_scans where user_id = '00000000-0000-0000-0000-00000000000a' and confirmed_product_id is null), 2, 'A''s scans are untouched');
 select is((select blocked from start_scan('00000000-0000-0000-0000-00000000000b', 'm', 1, 99)), 'user', 'deleting scans does not reset the limit');
 
+-- Friends: only through a code, and nothing is shared before the other person says yes.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+create temp table codes as select my_friend_code() as b, null::text as old;
+select matches((select b from codes), '^[2-9A-HJ-NP-Z]{8}$', 'B gets a friend code');
+select is(my_friend_code(), (select b from codes), 'the code stays the same');
+select is(add_friend((select b from codes)), 'self', 'nobody befriends themselves');
+select is(add_friend('ZZZZ'), 'unknown', 'a wrong code finds nobody');
+select throws_ok($$select * from private.friendships$$, '42501', null, 'the app cannot read the table of friendships');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is(add_friend((select b from codes)), 'requested', 'A can ask B');
+select is(add_friend((select b from codes)), 'waiting', 'asking twice changes nothing');
+select is(accept_friend('00000000-0000-0000-0000-00000000000b'), false, 'A cannot accept for B');
+select results_eq($$select state, avatar, found from list_friends()$$, $$values ('outgoing', null::text, null::int)$$, 'A sees no picture or cans of B yet');
+select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000b')), 0, 'a request opens nothing');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is(count_friend_requests(), 1, 'B has one request');
+select results_eq($$select state, display_name, avatar is not null, found from list_friends()$$, $$values ('incoming', 'Ada', true, null::int)$$, 'B sees who asks');
+select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000a')), 0, 'B sees no cans before accepting');
+select is(accept_friend('00000000-0000-0000-0000-00000000000a'), true, 'B can accept');
+select is(count_friend_requests(), 0, 'an accepted request is no longer waiting');
+select results_eq($$select state, found from list_friends()$$, $$values ('friend', 1)$$, 'friends see how many cans were found');
+select results_eq($$select product_id from friend_collection('00000000-0000-0000-0000-00000000000a')$$, $$values ('red-bull-original-250')$$, 'friends see which cans');
+select is((select count(*)::int from drink_entries where user_id <> '00000000-0000-0000-0000-00000000000b'), 0, 'the drink log stays closed to friends');
+select is((select count(*)::int from users), 1, 'the profile table stays closed to friends');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select is((select count(*)::int from list_friends()), 0, 'C sees no friendships of others');
+select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000a')), 0, 'C sees nothing of A');
+select lives_ok($$select remove_friend('00000000-0000-0000-0000-00000000000a')$$, 'removing a stranger does nothing');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is((select count(*)::int from list_friends()), 1, 'C could not end the friendship of others');
+update codes set old = b, b = new_friend_code();
+select is(add_friend((select old from codes)), 'unknown', 'a replaced code stops working');
+select remove_friend('00000000-0000-0000-0000-00000000000a');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is((select count(*)::int from friend_collection('00000000-0000-0000-0000-00000000000b')) + (select count(*)::int from list_friends()), 0, 'removing ends it for both');
+-- Two people who ask each other become friends. A keeps one friend, so deleting A must clean up.
+select add_friend((select b from codes));
+create temp table code_a as select my_friend_code() as a;
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is(add_friend((select a from code_a)), 'accepted', 'asking back accepts');
+select is(add_friend((select a from code_a)), 'already', 'friends are already friends');
+
 -- Nobody signed in.
 select pg_temp.sign_out();
 select cmp_ok((select count(*)::int from products), '>', 0, 'the catalogue is public');
 select throws_ok($$select * from drink_entries$$, '42501', null, 'drinks are closed without an account');
 select throws_ok($$select delete_account()$$, '42501', null, 'deleting an account needs one');
+select throws_ok($$select list_friends()$$, '42501', null, 'friends need an account');
+select throws_ok($$select add_friend('x')$$, '42501', null, 'adding a friend needs an account');
 
 -- Deleting an account removes everything that belongs to it and nothing else.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
@@ -158,7 +202,9 @@ select is(
   + (select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from custom_products where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from user_product_collection where user_id = '00000000-0000-0000-0000-00000000000a')
-  + (select count(*)::int from user_achievements where user_id = '00000000-0000-0000-0000-00000000000a'),
+  + (select count(*)::int from user_achievements where user_id = '00000000-0000-0000-0000-00000000000a')
+  + (select count(*)::int from private.friend_codes where user_id = '00000000-0000-0000-0000-00000000000a')
+  + (select count(*)::int from private.friendships),
   0, 'nothing of A is left');
 select is((select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000b'), 1, 'B is untouched');
 

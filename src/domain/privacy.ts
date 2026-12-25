@@ -17,8 +17,16 @@ export const privacyPolicy = (app: string): readonly { title: string; text: read
     title: 'What is stored',
     text: [
       'On your phone: the drinks you log with their time, size, caffeine, price and notes, the drinks you add yourself, your collection, and your settings, name and picture if you enter them.',
-      'With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one.',
+      'With an account: the same information, plus your email address and an encrypted form of your password. It keeps your phones in step and brings your log back if you lose one. If you use friends, also your friend code, your friends and the requests between you.',
       `With the scanner: what the AI recognised and which drink you then logged, so its accuracy can be checked, and how many scans you made that day, to limit costs. The photo itself is not stored by ${app}.`,
+    ],
+  },
+  {
+    title: 'What friends see',
+    text: [
+      'Nobody, until you add friends. You need an account for that. Whoever has your friend code can see your name and send you a request, and you can replace the code at any time. If you send someone a request, they see your name and picture.',
+      "Once one of you has accepted, you see each other's name, picture and which drinks from the catalogue the other has found. Friends don't see when or how often you drink, your caffeine, what you spend, your notes, the drinks you added yourself or your email address.",
+      'You can remove a friend at any time. Then neither of you sees the other any more.',
     ],
   },
   {
@@ -40,7 +48,7 @@ export const privacyPolicy = (app: string): readonly { title: string; text: read
   {
     title: 'How long',
     text: [
-      'Until you delete it. "Delete all my data" in the profile erases your log. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.',
+      'Until you delete it. "Delete all my data" in the profile erases your log but keeps your friends. "Delete my account" erases the account and everything in it at once. Any backups of the database disappear on their own schedule.',
       'The daily scan count is removed when someone scans on a later day. A drink you delete leaves an empty marker without content, so that your other phones delete it too.',
     ],
   },

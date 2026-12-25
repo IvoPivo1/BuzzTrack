@@ -131,6 +131,17 @@ copy there, because Safari limits how large a canvas can be.
 pixels it is about 10 kB. The existing sync, access rules and account deletion then cover it, and no
 picture can be left behind or reached by a guessed address.
 
+**Friends find each other with a code, not by name or email.** Nobody can be searched for, and a leaked code
+can be replaced. A request always has to be accepted.
+
+**Friends see name, picture and which catalogue cans were found.** Not when, how often, caffeine, money,
+notes or own drinks. This is decided in two database functions, `list_friends` and `friend_collection`, so
+sharing more or less means changing those, `src/domain/privacy.ts` and the text at the end of `FriendsList.tsx`.
+Friends are listed by name, never ranked.
+
+**Friends are the one part that needs a connection.** Their data belongs to them, so it is fetched each time and
+not kept on the phone. The tables are in the `private` schema, and the app reaches them only through functions.
+
 **Reminders are made by the phone**, not sent from a server, so they need no push service and work
 without an account. The settings stay on the phone, because permission is given per phone. The texts ask
 to log, never to drink. `expo-notifications` loads only when someone uses reminders.

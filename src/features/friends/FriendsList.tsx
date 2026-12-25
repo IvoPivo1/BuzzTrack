@@ -1,0 +1,147 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { acceptFriend, listFriends, myFriendCode, removeFriend } from '@/cloud/friends';
+import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Section } from '@/components/ui/Section';
+import { Text } from '@/components/ui/Text';
+import { plural } from '@/domain/format';
+import { friendName, groupFriends, type Friend } from '@/domain/friends';
+import { useToast } from '@/state/Toast';
+import { haptics } from '@/theme/haptics';
+import { space } from '@/theme/tokens';
+
+import { AddFriendForm } from './AddFriendForm';
+import { FriendRow } from './FriendRow';
+import { InviteCard } from './InviteCard';
+import { PROBLEM_TEXT, useOnline } from './useOnline';
+
+const load = async () => {
+  const [code, friends] = await Promise.all([myFriendCode(), listFriends()]);
+  return { code, ...groupFriends(friends) };
+};
+
+/** Requests, friends and ways to add more, for someone who is signed in. */
+export function FriendsList({ invited }: { invited: string | null }) {
+  const { showToast } = useToast();
+  const { data, problem, reload } = useOnline(load);
+  const [declining, setDeclining] = useState<Friend | null>(null);
+  /** Whose request is being answered. */
+  const [busy, setBusy] = useState<string | null>(null);
+
+  if (!data) {
+    if (!problem) return <Text tone="textMuted">Getting your friends…</Text>;
+    return <EmptyState {...PROBLEM_TEXT[problem]} action={{ label: 'Try again', onPress: () => void reload() }} />;
+  }
+
+  const answer = async (friend: Friend, action: () => Promise<{ text: string; detail?: string }>) => {
+    setBusy(friend.id);
+    try {
+      showToast(await action());
+      await reload();
+    } catch {
+      showToast({ text: "That didn't reach the server", detail: 'Check your internet and try again' });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const accept = (friend: Friend) =>
+    answer(friend, async () => {
+      const accepted = await acceptFriend(friend.id);
+      if (!accepted) return { text: 'The request was taken back' };
+      haptics.success();
+      return { text: `You and ${friendName(friend)} are friends now` };
+    });
+  const remove = (friend: Friend, text: string) =>
+    answer(friend, async () => {
+      await removeFriend(friend.id);
+      return { text };
+    });
+
+  return (
+    <>
+      {problem ? (
+        <Text variant="small" tone="textMuted" accessibilityLiveRegion="polite">
+          {problem === 'offline' ? 'No connection. This is how it was last time.' : "This couldn't be updated just now."}
+        </Text>
+      ) : null}
+
+      {data.incoming.length > 0 ? (
+        <Section title="Wants to be your friend">
+          <View style={{ gap: space.sm }}>
+            {data.incoming.map((f) => (
+              <FriendRow key={f.id} friend={f} detail="Accept to see each other's name, picture and cans">
+                <View style={{ flexDirection: 'row', gap: space.sm }}>
+                  <Button label="Accept" style={{ flex: 1 }} disabled={busy !== null} onPress={() => void accept(f)} />
+                  <Button label="Decline" kind="secondary" style={{ flex: 1 }} disabled={busy !== null} onPress={() => setDeclining(f)} />
+                </View>
+              </FriendRow>
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {invited ? (
+        <Section title="Add your friend">
+          <AddFriendForm key={invited} invited={invited} onAdded={reload} />
+        </Section>
+      ) : null}
+
+      <Section title="Your friends">
+        {data.friend.length > 0 ? (
+          <View style={{ gap: space.sm }}>
+            {data.friend.map((f) => (
+              <FriendRow
+                key={f.id} friend={f} detail={`${plural(f.found ?? 0, 'can')} found`}
+                onPress={() => router.push({ pathname: '/friends/[id]', params: { id: f.id } })}
+              />
+            ))}
+          </View>
+        ) : (
+          <Text tone="textMuted">Nobody here yet. Send a friend your code, or type in theirs.</Text>
+        )}
+      </Section>
+
+      <InviteCard code={data.code} onChange={reload} />
+
+      {invited ? null : (
+        <Section title="Add a friend">
+          <AddFriendForm invited={null} onAdded={reload} />
+        </Section>
+      )}
+
+      {data.outgoing.length > 0 ? (
+        <Section title="Waiting for an answer">
+          <View style={{ gap: space.sm }}>
+            {data.outgoing.map((f) => (
+              <FriendRow key={f.id} friend={f} detail="Hasn't answered yet">
+                <Button label="Take back" kind="secondary" disabled={busy !== null} onPress={() => void remove(f, 'Request taken back')} />
+              </FriendRow>
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      <Text variant="small" tone="textMuted">
+        Friends see your name, your picture and which cans from the catalogue you found. They don&apos;t see when or how often you
+        drink, your caffeine, what you spend, your notes or the drinks you added yourself.
+      </Text>
+
+      <ConfirmDialog
+        visible={declining !== null}
+        title="Decline this request?"
+        message={`${declining ? friendName(declining) : ''} isn't told. They can ask again as long as they have your code.`}
+        confirmLabel="Decline"
+        onCancel={() => setDeclining(null)}
+        onConfirm={() => {
+          const friend = declining;
+          setDeclining(null);
+          if (friend) void remove(friend, 'Request declined');
+        }}
+      />
+    </>
+  );
+}

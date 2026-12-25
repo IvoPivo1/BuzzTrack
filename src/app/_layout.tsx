@@ -81,6 +81,8 @@ function App() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="privacy" />
+          <Stack.Screen name="friends/index" />
+          <Stack.Screen name="friends/[id]" />
           <Stack.Screen name="compare" />
           <Stack.Screen name="wrapped/index" />
           <Stack.Screen name="wrapped/[year]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

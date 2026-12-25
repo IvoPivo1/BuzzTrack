@@ -149,7 +149,7 @@ export default function Profile() {
       <ConfirmDialog
         visible={asking === 'data'}
         title="Delete all your data?"
-        message={`Every drink, every drink you added and your settings will be erased from ${account ? 'your account and all your phones' : 'this phone'}. This can't be undone.`}
+        message={`Every drink, every drink you added and your settings will be erased from ${account ? 'your account and all your phones' : 'this phone'}. ${account ? 'Your friends stay. ' : ''}This can't be undone.`}
         confirmLabel="Delete everything"
         onCancel={() => setAsking(null)}
         onConfirm={async () => {
