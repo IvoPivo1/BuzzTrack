@@ -1,12 +1,12 @@
 import type { DrinkEntry, Preferences, Product } from '@/domain/types';
+import type { SyncState } from '@/sync/changes';
 
 /**
- * Everything the app needs from storage. Phase 1 keeps data on the device; the
- * Supabase version in Phase 2 implements the same interface and replaces it in
- * `src/data/index.ts`. Screens never import a repository directly.
+ * The copy of a person's data on this phone. Every screen reads from it and every change
+ * is saved to it first, so the app works the same with and without a connection. For
+ * someone who is signed in, `src/sync` keeps it equal to their account.
  */
 export interface Repository {
-  loadCatalogue(): Promise<Product[]>;
   loadCustomProducts(): Promise<Product[]>;
   saveCustomProducts(products: readonly Product[]): Promise<void>;
   loadEntries(): Promise<DrinkEntry[]>;
@@ -14,7 +14,8 @@ export interface Repository {
   saveEntries(entries: readonly DrinkEntry[], changedYears: readonly string[]): Promise<void>;
   loadPreferences(): Promise<Preferences>;
   savePreferences(preferences: Preferences): Promise<void>;
-  /** True until the sample log has been offered once on this device. */
-  isFirstRun(): Promise<boolean>;
-  markStarted(): Promise<void>;
+  loadSync(): Promise<SyncState>;
+  saveSync(sync: SyncState): Promise<void>;
+  /** Removes everything this repository holds from the phone. */
+  clear(): Promise<void>;
 }

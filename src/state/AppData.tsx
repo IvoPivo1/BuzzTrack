@@ -1,17 +1,38 @@
 import {
   createContext, use, useCallback, useEffect, useMemo, useRef, useState, type PropsWithChildren,
 } from 'react';
+import { AppState } from 'react-native';
 
-import { repository } from '@/data';
+import { supabase } from '@/cloud/client';
+import { createSupabaseRemote, pullCatalogue } from '@/cloud/supabaseRemote';
+import { adoptGuestData } from '@/data/adoptGuestData';
+import { loadCatalogue, refreshCatalogue } from '@/data/catalogueCache';
+import { createLocalRepository, isFirstRun, markStarted } from '@/data/localRepository';
+import type { Repository } from '@/data/repository';
 import { createSampleEntries } from '@/data/sampleEntries';
 import { toDateKey, toInstant, toTimeKey } from '@/domain/dates';
 import { snapshotOf } from '@/domain/products';
 import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product } from '@/domain/types';
 
+import { EMPTY_SYNC, recordChanges, type SyncState } from '@/sync/changes';
+import { SyncError } from '@/sync/remote';
+import { syncOnce } from '@/sync/syncOnce';
+
+import { useAccount } from './Account';
 import { changedYears, createEntry, sortEntries, type DrinkDraft } from './entryActions';
 import { useToast } from './Toast';
 
 type Status = 'loading' | 'ready' | 'error';
+
+export interface SyncStatus {
+  phase: 'idle' | 'syncing' | 'done' | 'offline' | 'failed';
+  /** Changes on this phone that the account doesn't have yet. */
+  waiting: number;
+  /** Drinks the account would not accept. They stay on this phone. */
+  refused: number;
+  /** True while an account's drinks are being fetched to this phone for the first time. */
+  restoring: boolean;
+}
 
 interface AppData {
   status: Status;
@@ -35,6 +56,12 @@ interface AppData {
   loadSampleData: () => void;
   clearSampleData: () => void;
   deleteAllData: () => void;
+  sync: SyncStatus;
+  syncNow: () => Promise<void>;
+  /** Signs out and removes the account's drinks from this phone. Refuses while changes are waiting, unless forced. */
+  leaveAccount: (force: boolean) => Promise<'left' | 'unsaved'>;
+  /** Deletes the account and everything in it, everywhere. Returns false when that failed. */
+  deleteAccount: () => Promise<boolean>;
 }
 
 const Context = createContext<AppData | null>(null);
@@ -46,75 +73,88 @@ export function useAppData(): AppData {
 }
 
 interface Snapshot {
-  catalogue: Product[];
-  customProducts: Product[];
-  entries: DrinkEntry[];
+  catalogue: readonly Product[];
+  customProducts: readonly Product[];
+  entries: readonly DrinkEntry[];
   preferences: Preferences;
+  sync: SyncState;
 }
 
-const EMPTY: Snapshot = { catalogue: [], customProducts: [], entries: [], preferences: DEFAULT_PREFERENCES };
+const EMPTY: Snapshot = {
+  catalogue: [], customProducts: [], entries: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC,
+};
 
-async function loadSnapshot(): Promise<Snapshot> {
-  const [catalogue, customProducts, stored, preferences, firstRun] = await Promise.all([
-    repository.loadCatalogue(),
-    repository.loadCustomProducts(),
-    repository.loadEntries(),
-    repository.loadPreferences(),
-    repository.isFirstRun(),
+/** Whose data is open, and where this phone keeps it. A new object for every sign-in and sign-out. */
+interface Scope {
+  accountId: string | null;
+  repository: Repository;
+}
+
+const SYNC_EVERY_MS = 60_000;
+/** Lets a burst of changes, like logging and editing, go out together. */
+const SYNC_AFTER_CHANGE_MS = 1_500;
+const LEAVE_WAIT_MS = 8_000;
+
+async function openScope(accountId: string | null): Promise<{ scope: Scope; snapshot: Snapshot }> {
+  const repository = createLocalRepository(accountId);
+  if (accountId !== null) await adoptGuestData(createLocalRepository(null), repository, new Date().toISOString());
+  const [catalogue, customProducts, stored, preferences, sync, firstRun] = await Promise.all([
+    loadCatalogue(), repository.loadCustomProducts(), repository.loadEntries(), repository.loadPreferences(), repository.loadSync(),
+    isFirstRun(),
   ]);
   let entries = stored;
-  if (firstRun && stored.length === 0) {
-    const now = new Date();
-    entries = createSampleEntries(catalogue, toDateKey(now), toTimeKey(now));
-    await repository.saveEntries(entries, changedYears([], entries));
-    await repository.markStarted();
+  if (firstRun) {
+    if (accountId === null && stored.length === 0) {
+      const now = new Date();
+      entries = createSampleEntries(catalogue, toDateKey(now), toTimeKey(now));
+      await repository.saveEntries(entries, changedYears([], entries));
+    }
+    await markStarted();
   }
-  return { catalogue, customProducts, preferences, entries: sortEntries(entries) };
+  return { scope: { accountId, repository }, snapshot: { catalogue, customProducts, preferences, sync, entries: sortEntries(entries) } };
 }
 
 export function AppDataProvider({ children }: PropsWithChildren) {
   const { showToast } = useToast();
+  const { ready: accountReady, account, signOut } = useAccount();
+  const accountId = account?.id ?? null;
   const [status, setStatus] = useState<Status>('loading');
   const [data, setData] = useState<Snapshot>(EMPTY);
   const [attempt, setAttempt] = useState(0);
+  const [progress, setProgress] = useState<{ phase: SyncStatus['phase']; refused: number }>({ phase: 'idle', refused: 0 });
   /** Latest data, so two quick taps never build on a stale copy. */
   const latest = useRef<Snapshot>(EMPTY);
+  const scope = useRef<Scope | null>(null);
   /** Writes run one after another, in the order the user made them. */
   const queue = useRef<Promise<void>>(Promise.resolve());
+  const running = useRef<Promise<void> | null>(null);
+  const soon = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  useEffect(() => {
-    let cancelled = false;
-    loadSnapshot().then(
-      (loaded) => {
-        if (cancelled) return;
-        latest.current = loaded;
-        setData(loaded);
-        setStatus('ready');
-      },
-      () => !cancelled && setStatus('error'),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
-
-  const retry = useCallback(() => {
-    setStatus('loading');
-    setAttempt((n) => n + 1);
-  }, []);
-
-  /** Shows the change at once and saves it in the background. */
-  const commit = useCallback(
-    (patch: Partial<Snapshot>) => {
+  /** Shows a change at once and saves it in the background. */
+  const apply = useCallback(
+    (patch: Partial<Snapshot>, from: 'user' | 'account') => {
+      const open = scope.current;
+      if (!open) return;
+      const { repository } = open;
       const before = latest.current;
       const after = { ...before, ...patch };
+      if (after.entries !== before.entries) after.entries = sortEntries(after.entries);
+      if (from === 'user' && open.accountId !== null) {
+        after.sync = recordChanges(before.sync, before, after, new Date().toISOString());
+      }
       latest.current = after;
       setData(after);
+      const syncChanged = after.sync !== before.sync;
       queue.current = queue.current
         .then(async () => {
-          if (patch.entries) await repository.saveEntries(after.entries, changedYears(before.entries, after.entries));
-          if (patch.customProducts) await repository.saveCustomProducts(after.customProducts);
-          if (patch.preferences) await repository.savePreferences(after.preferences);
+          // If the app is stopped halfway, a change must still be sent and a fetched page must
+          // be fetched again. So the note of a user's change is saved first, and the place in
+          // the account's history last.
+          if (syncChanged && from === 'user') await repository.saveSync(after.sync);
+          if (after.customProducts !== before.customProducts) await repository.saveCustomProducts(after.customProducts);
+          if (after.entries !== before.entries) await repository.saveEntries(after.entries, changedYears(before.entries, after.entries));
+          if (after.preferences !== before.preferences) await repository.savePreferences(after.preferences);
+          if (syncChanged && from === 'account') await repository.saveSync(after.sync);
         })
         .catch(() => {
           showToast({ text: "That change couldn't be saved on this phone. Check its free storage, then try again." });
@@ -123,8 +163,156 @@ export function AppDataProvider({ children }: PropsWithChildren) {
     [showToast],
   );
 
+  /** One sync at a time. A second request joins the one that is running. */
+  const syncNow = useCallback((): Promise<void> => {
+    const open = scope.current;
+    const client = supabase;
+    if (!client || !open || open.accountId === null) return Promise.resolve();
+    if (running.current) return running.current;
+    const userId = open.accountId;
+    const isOpen = () => scope.current === open;
+
+    const run = async () => {
+      setProgress((p) => ({ ...p, phase: 'syncing' }));
+      try {
+        const { data: auth, error } = await client.auth.getSession();
+        if (error) throw new SyncError('offline', error.message);
+        if (auth.session?.user.id !== userId) throw new SyncError('signed-out');
+        const { refused } = await syncOnce(
+          {
+            read: () => {
+              if (!isOpen()) throw new SyncError('failed', 'account changed');
+              return latest.current;
+            },
+            write: (patch) => {
+              if (!isOpen()) throw new SyncError('failed', 'account changed');
+              apply(patch, 'account');
+            },
+          },
+          createSupabaseRemote(client, userId),
+        );
+        if (isOpen()) setProgress({ phase: 'done', refused });
+      } catch (error) {
+        if (!isOpen()) return;
+        const kind = error instanceof SyncError ? error.kind : 'failed';
+        if (kind !== 'signed-out') {
+          setProgress((p) => ({ ...p, phase: kind === 'offline' ? 'offline' : 'failed' }));
+          return;
+        }
+        const { error: gone } = await client.auth.getUser();
+        if (!isOpen()) return;
+        if (gone?.code === 'user_not_found') {
+          scope.current = null;
+          await queue.current;
+          await open.repository.clear();
+          showToast({ text: 'This account was deleted', detail: 'Its drinks were removed from this phone' });
+        } else {
+          showToast({ text: 'You were signed out', detail: 'Sign in again to see your drinks and keep them in sync' });
+        }
+        await signOut();
+      }
+    };
+    running.current = run().finally(() => {
+      running.current = null;
+    });
+    return running.current;
+  }, [apply, showToast, signOut]);
+
+  useEffect(() => {
+    if (!accountReady) return;
+    let cancelled = false;
+    // Finish saving for whoever was here before opening someone else's data.
+    queue.current
+      .then(() => openScope(accountId))
+      .then(
+        async (opened) => {
+          if (cancelled) return;
+          scope.current = opened.scope;
+          latest.current = opened.snapshot;
+          setData(opened.snapshot);
+          setProgress({ phase: accountId === null ? 'idle' : 'syncing', refused: 0 });
+          setStatus('ready');
+          // A sync for the previous account may still be stopping.
+          await running.current;
+          if (!cancelled) await syncNow();
+        },
+        () => !cancelled && setStatus('error'),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [accountReady, accountId, attempt, syncNow]);
+
+  useEffect(() => {
+    if (accountId === null) return;
+    const timer = setInterval(() => AppState.currentState === 'active' && syncNow(), SYNC_EVERY_MS);
+    const subscription = AppState.addEventListener('change', (state) => state === 'active' && syncNow());
+    return () => {
+      clearInterval(timer);
+      clearTimeout(soon.current);
+      subscription.remove();
+    };
+  }, [accountId, syncNow]);
+
+  useEffect(() => {
+    if (status !== 'ready' || !supabase) return;
+    // The catalogue on this phone is complete, so without a connection nothing is missing.
+    refreshCatalogue(pullCatalogue(supabase)).then(
+      (catalogue) => {
+        if (!catalogue) return;
+        latest.current = { ...latest.current, catalogue };
+        setData(latest.current);
+      },
+      () => undefined,
+    );
+  }, [status]);
+
+  const retry = useCallback(() => {
+    setStatus('loading');
+    setAttempt((n) => n + 1);
+  }, []);
+
+  const commit = useCallback(
+    (patch: Partial<Snapshot>) => {
+      apply(patch, 'user');
+      if (!scope.current?.accountId) return;
+      clearTimeout(soon.current);
+      soon.current = setTimeout(async () => {
+        // A running sync may already have passed this change.
+        await running.current;
+        await syncNow();
+      }, SYNC_AFTER_CHANGE_MS);
+    },
+    [apply, syncNow],
+  );
+
+  const leaveAccount = useCallback(
+    async (force: boolean) => {
+      const waiting = () => Object.keys(latest.current.sync.pending).length;
+      if (!force) {
+        const timeout = new Promise<void>((resolve) => setTimeout(resolve, LEAVE_WAIT_MS));
+        await Promise.race([Promise.resolve(running.current).then(syncNow), timeout]);
+        if (waiting() > 0) return 'unsaved' as const;
+      }
+      const open = scope.current;
+      scope.current = null;
+      await queue.current;
+      await open?.repository.clear();
+      await signOut();
+      return 'left' as const;
+    },
+    [signOut, syncNow],
+  );
+
+  const deleteAccount = useCallback(async () => {
+    const result = await supabase?.rpc('delete_account');
+    if (!result || result.error) return false;
+    await leaveAccount(true);
+    return true;
+  }, [leaveAccount]);
+
   const actions = useMemo(() => {
-    const setEntries = (entries: DrinkEntry[]) => commit({ entries: sortEntries(entries) });
+    const setEntries = (entries: DrinkEntry[]) => commit({ entries });
     return {
       logDrink(product: Product, draft: DrinkDraft) {
         const entry = createEntry(product, draft);
@@ -160,8 +348,11 @@ export function AppDataProvider({ children }: PropsWithChildren) {
           entries: entries.map((e) => (e.productId === id ? { ...e, productId: null } : e)),
         });
       },
-      updatePreferences: (patch: Partial<Preferences>) =>
-        commit({ preferences: { ...latest.current.preferences, ...patch } }),
+      updatePreferences(patch: Partial<Preferences>) {
+        const { preferences } = latest.current;
+        const keys = Object.keys(patch) as (keyof Preferences)[];
+        if (keys.some((k) => patch[k] !== preferences[k])) commit({ preferences: { ...preferences, ...patch } });
+      },
 
       loadSampleData() {
         const now = new Date();
@@ -178,11 +369,19 @@ export function AppDataProvider({ children }: PropsWithChildren) {
       status,
       retry,
       ...data,
+      sync: {
+        ...progress,
+        waiting: Object.keys(data.sync.pending).length,
+        restoring: accountId !== null && progress.phase === 'syncing' && data.sync.entryRev === 0 && data.entries.length === 0,
+      },
+      syncNow,
+      leaveAccount,
+      deleteAccount,
       products: [...data.customProducts, ...data.catalogue],
       hasSampleData: data.entries.some((e) => e.isSample),
       ...actions,
     }),
-    [status, retry, data, actions],
+    [status, retry, data, actions, progress, accountId, syncNow, leaveAccount, deleteAccount],
   );
 
   return <Context value={value}>{children}</Context>;

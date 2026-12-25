@@ -1,9 +1,9 @@
 /**
  * Starter catalogue for the Swedish market.
  *
- * Phase 2 moves these rows to Supabase, where products can be added without an
- * app update. Until then this file is the single source, and only
- * `localRepository.ts` imports it.
+ * The app starts from this list and then follows the `products` table in Supabase, where
+ * products can be added without an app update. After changing it, run
+ * `scripts/catalogue-sql.mjs` to make a migration with the same rows.
  *
  * Caffeine per can comes from two Swedish comparison tables, read 2026-12-25:
  *   https://energidrycker.se/jamfor/koffeintabell (updated 4 July 2026)

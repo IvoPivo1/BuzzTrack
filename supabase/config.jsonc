@@ -1,0 +1,21 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Local copy of the backend for development: `npx supabase start`. Everything not listed is the default.
+  "project_id": "buzztrack",
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    "site_url": "buzztrack://",
+    "enable_signup": true,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "template": {
+        "confirmation": { "subject": "Your BuzzTrack code: {{ .Token }}", "content_path": "./supabase/templates/confirmation.html" },
+        "recovery": { "subject": "Your BuzzTrack code: {{ .Token }}", "content_path": "./supabase/templates/recovery.html" }
+      }
+    }
+  }
+}
