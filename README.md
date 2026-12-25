@@ -26,7 +26,7 @@ the computer must be on the same Wi-Fi. Press `w` to open it in a browser instea
 | `npm run lint` | ESLint |
 | `npm run test:cloud` | Sync and the scan function against a real Supabase, see `supabase/tests` |
 | `npx supabase test db` | Database rules: who can read and change what |
-| `npm run site` | Makes the privacy and account deletion pages in `docs` from `src/domain/privacy.ts` |
+| `npm run site` | Makes the privacy, account deletion and support pages in `public`, which the web version serves |
 | `npm run brand` | Renders the logo and app icons from the paths in `src/components/brand/mark.ts` |
 
 ## Accounts and sync
