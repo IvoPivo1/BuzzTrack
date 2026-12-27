@@ -29,6 +29,8 @@ import { colorsOf } from './theme';
 const SLIDE_MS = 7000;
 /** A shorter touch is a tap, a longer one holds the slide. */
 const HOLD_MS = 260;
+/** When everything on a slide has landed, there is time to draw the next one. */
+const SETTLED = 1800;
 const SWIPE = 48;
 /** Height of the buttons under the poster. */
 const ACTIONS = 128;
@@ -36,11 +38,11 @@ const ACTIONS = 128;
 interface Layer {
   key: number;
   index: number;
-  move: 'in' | 'out' | 'still';
+  move: 'in' | 'out' | 'still' | 'wait';
 }
 
 /** The slide being shown or on its way in: going back it is at the bottom, otherwise on top. */
-const currentOf = (layers: readonly Layer[]) => layers.filter((l) => l.move !== 'out').at(-1) ?? layers[0];
+const currentOf = (layers: readonly Layer[]) => layers.filter((l) => l.move !== 'out' && l.move !== 'wait').at(-1) ?? layers[0];
 
 interface Props {
   wrapped: Wrapped;
@@ -89,7 +91,7 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
         const key = Math.max(...now.map((l) => l.key)) + 1;
         // Forward, the next slide pours in on top. Back, this one drains away and shows the last.
         return to > from.index
-          ? [{ ...from, move: 'still' }, { key, index: to, move: 'in' }]
+          ? [{ ...from, move: 'still' }, { ...(now.find((l) => l.move === 'wait' && l.index === to) ?? { key, index: to }), move: 'in' }]
           : [{ key, index: to, move: 'still' }, { ...from, move: 'out' }];
       });
     },
@@ -97,14 +99,30 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
   );
   const next = useCallback(() => go(index + 1), [go, index]);
 
-  // What has been covered or drained doesn't need to be drawn any more.
+  // Once the colour has risen or drained, the header belongs to the slide that is left.
+  const moving = layers.some((l) => l.move === 'in' || l.move === 'out');
   useEffect(() => {
-    if (layers.length < 2) return;
+    if (!moving) return;
     const timer = setTimeout(() => {
-      setLayers((now) => now.filter((l) => l.key === currentOf(now).key));
+      setLayers((now) => now.filter((l) => l.move !== 'out').map((l) => (l.move === 'in' ? { ...l, move: 'still' } : l)));
     }, POUR + 60);
     return () => clearTimeout(timer);
-  }, [layers]);
+  }, [layers, moving]);
+
+  // Adding and removing a slide of a hundred cans takes longer than a frame, so both wait until nothing
+  // moves: what is covered goes, and the next slide is drawn out of sight.
+  useEffect(() => {
+    if (moving) return;
+    const timer = setTimeout(() => {
+      setLayers((now) => {
+        const top = currentOf(now);
+        if (now.at(-1)?.move === 'wait' || (now.length === 1 && top.index === count - 1)) return now;
+        const key = Math.max(...now.map((l) => l.key)) + 1;
+        return top.index < count - 1 ? [top, { key, index: top.index + 1, move: 'wait' }] : [top];
+      });
+    }, SETTLED);
+    return () => clearTimeout(timer);
+  }, [layers, moving, count]);
 
   useEffect(() => {
     clock.set(0);
@@ -283,10 +301,10 @@ function Link({ label, onPress }: { label: string; onPress: () => void }) {
 }
 
 function Segment({ state, ink, clock }: { state: 'full' | 'running' | 'empty'; ink: string; clock: SharedValue<number> }) {
-  const fill = useAnimatedStyle(() => ({ width: state === 'full' ? '100%' : state === 'running' ? `${clock.get() * 100}%` : '0%' }));
+  const fill = useAnimatedStyle(() => ({ transform: [{ scaleX: state === 'full' ? 1 : state === 'running' ? clock.get() : 0 }] }));
   return (
     <View style={[styles.segment, { backgroundColor: ink === onBrand ? 'rgba(21,21,31,0.25)' : 'rgba(255,255,255,0.35)' }]}>
-      <Animated.View style={[{ height: '100%', borderRadius: 2, backgroundColor: ink }, fill]} />
+      <Animated.View style={[{ height: '100%', borderRadius: 2, backgroundColor: ink, transformOrigin: 'left' }, fill]} />
     </View>
   );
 }

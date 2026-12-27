@@ -297,14 +297,16 @@ function Months({ w, box, ink }: { w: Wrapped; box: Box; ink: string }) {
       {w.months.map((m, i) => (
         <View key={m.key} style={{ flex: 1, alignItems: 'center' }}>
           {best.has(m.key) ? (
-            <Text variant="strong" color={ink} maxFontSizeMultiplier={1.1}>
-              {formatNumber(m.value)}
-            </Text>
+            <Drop delay={i * 45 + 260} from={14}>
+              <Text variant="strong" color={ink} maxFontSizeMultiplier={1.1}>
+                {formatNumber(m.value)}
+              </Text>
+            </Drop>
           ) : null}
           <Grow
             delay={i * 45}
             height={Math.max(3, (m.value / top) * tallest)}
-            style={{ width: '100%', borderRadius: 8, backgroundColor: best.has(m.key) ? brand.lime : 'rgba(255,255,255,0.36)' }}
+            style={{ borderRadius: 8, backgroundColor: best.has(m.key) ? brand.lime : 'rgba(255,255,255,0.36)' }}
           />
           <Text variant="label" color={ink} maxFontSizeMultiplier={1.1} style={{ marginTop: space.xs }}>
             {m.label}
@@ -355,6 +357,6 @@ function Week({ w, box, ink }: { w: Wrapped; box: Box; ink: string }) {
 const styles = StyleSheet.create({
   end: { flex: 1, alignItems: 'flex-end' },
   line: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md, minHeight: 28, alignItems: 'center' },
-  step: { width: '100%', borderTopLeftRadius: radius.control, borderTopRightRadius: radius.control, padding: space.md, overflow: 'hidden' },
+  step: { borderTopLeftRadius: radius.control, borderTopRightRadius: radius.control, padding: space.md, overflow: 'hidden' },
   bubble: { alignItems: 'center', justifyContent: 'center' },
 });
