@@ -4,8 +4,8 @@ import { View } from 'react-native';
 import type { BarPlotProps } from './types';
 
 const getComponent = () => import('./BarPlot');
-/** Relative, so the web preview also works when it is not served from the root. */
-const opts = { locateFile: (file: string) => new URL(file, document.baseURI).href };
+/** At the top of the site, also when the app itself is served from /app. */
+const opts = { locateFile: (file: string) => `/${file}` };
 
 /** In a browser Skia is a WebAssembly download, loaded the first time a chart is shown. */
 export function LazyBarPlot(props: BarPlotProps) {

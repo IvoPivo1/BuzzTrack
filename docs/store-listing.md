@@ -45,7 +45,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 
 ## Web addresses
 
-The web version serves them. `npm run site` makes the pages.
+The website serves them. `npm run site` makes the pages.
 
 - Privacy policy: https://buzzotek.app/privacy.html
 - Account deletion: https://buzzotek.app/delete-account.html
