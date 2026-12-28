@@ -43,8 +43,10 @@ img, svg { display: block; }
 
 .button { display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border: 2px solid var(--night); border-radius: 999px; font-weight: 500; text-decoration: none; }
 .button.main { background: var(--night); color: #fff; }
+/* Apple's own badge. Its rules: once per page, at least 40px high, and never redrawn, tilted or animated. */
+.badge img { height: 56px; width: auto; }
 .button:active { transform: scale(.97); }
-.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 30px; }
 .phone { width: 100%; max-width: 330px; height: auto; border: 9px solid var(--night); border-radius: 46px; background: var(--night); }
 
 .hero { position: relative; overflow: hidden; padding: 0 var(--edge); background: var(--lime); border-radius: 0 0 36px 36px; }
@@ -134,7 +136,7 @@ footer :focus-visible, .fields section:first-child :focus-visible { outline-colo
   .fields .phone { width: 290px; margin-top: 40px; }
   .end { padding-top: 80px; padding-bottom: 80px; }
 }
-@media (max-width: 430px) { .buttons { flex-direction: column; } .button { justify-content: center; } .top .help { display: none; } }
+@media (max-width: 430px) { .top .help { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shelf .new svg { animation: none; } }
 </style>
 </head>
@@ -150,7 +152,7 @@ footer :focus-visible, .fields section:first-child :focus-visible { outline-colo
       <h1>Track your energy drinks. Collect every can.</h1>
       <p>Buzzotek adds up the caffeine and the cost, and gives every new can you try a place on your shelf. It's free.</p>
       <div class="buttons">
-        <a class="button main" href="https://apps.apple.com/app/id6852137378">Get it on the App Store</a>
+        <a class="badge" href="https://apps.apple.com/app/id6852137378"><img src="img/app-store.svg" width="168" height="56" alt="Download on the App Store"></a>
         <a class="button" href="/app">Use it in your browser</a>
       </div>
     </div>
@@ -226,6 +228,7 @@ footer :focus-visible, .fields section:first-child :focus-visible { outline-colo
   </nav>
   <p>For ages 16 and up. Buzzotek is not medical advice. Caffeine values can differ between countries, so check the can. Energy drinks are not suitable for children or during pregnancy, and people sensitive to caffeine should be careful.</p>
   <p>Buzzotek is independent and not affiliated with any drink brand. Brand names only identify products, and the cans are our own drawings. The screens show example data.</p>
+  <p>Apple, the Apple logo and App Store are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
 </footer>
 
 <script>
