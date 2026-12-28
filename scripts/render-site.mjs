@@ -1,6 +1,6 @@
 /**
  * Writes the web pages the app stores ask for: the privacy policy, how to delete an account, and
- * support. They go in public/, so the web version serves them. The policy text comes from
+ * support. They go in public/, so the website serves them. The policy text comes from
  * src/domain/privacy.ts. Run with `npm run site`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';

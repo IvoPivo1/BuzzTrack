@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzzotek: track your energy drinks, collect every can</title>
+<meta name="description" content="Buzzotek is a free app that logs your energy drinks, adds up the caffeine and the cost, and keeps every can you try in a collection.">
+<script>
+// Someone who saved the web version to their Home Screen before it moved to /app still opens this page.
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) location.replace('/app');
+</script>
+<!-- Safari on iPhone shows its own App Store banner. -->
+<meta name="apple-itunes-app" content="app-id=6852137378">
+<link rel="canonical" href="https://buzzotek.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://buzzotek.app/">
+<meta property="og:title" content="Buzzotek">
+<meta property="og:description" content="Track your energy drinks. Collect every can. Free on the App Store.">
+<meta property="og:image" content="https://buzzotek.app/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#C6F36A">
+<link rel="preload" href="fonts/unbounded-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Unbounded; font-weight: 700; font-display: swap; src: url(fonts/unbounded-700.woff2) format('woff2'); }
+@font-face { font-family: Unbounded; font-weight: 800; font-display: swap; src: url(fonts/unbounded-800.woff2) format('woff2'); }
+@font-face { font-family: Rubik; font-weight: 400; font-display: swap; src: url(fonts/rubik-400.woff2) format('woff2'); }
+@font-face { font-family: Rubik; font-weight: 500; font-display: swap; src: url(fonts/rubik-500.woff2) format('woff2'); }
+
+/* The app's own colours, see src/theme/tokens.ts. */
+:root { --lime: #C6F36A; --purple: #6A3FD6; --blue: #42C8FF; --orange: #FFAA55; --night: #15151F; --mist: #F7F7FA; --edge: max(20px, calc((100vw - 1160px) / 2)); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--mist); color: var(--night); font: 400 18px/1.55 Rubik, system-ui, sans-serif; overflow-x: clip; }
+h1, h2 { margin: 0; font-family: Unbounded, system-ui, sans-serif; text-wrap: balance; }
+h1 { font-weight: 800; font-size: clamp(34px, 5.1vw, 66px); line-height: 1.08; letter-spacing: -.035em; }
+h2 { font-weight: 700; font-size: clamp(27px, 3.5vw, 44px); line-height: 1.14; letter-spacing: -.03em; }
+p { margin: 18px 0 0; max-width: 33em; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+img, svg { display: block; }
+:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+
+.button { display: inline-flex; align-items: center; min-height: 56px; padding: 0 28px; border: 2px solid var(--night); border-radius: 999px; font-weight: 500; text-decoration: none; }
+.button.main { background: var(--night); color: #fff; }
+.button:active { transform: scale(.97); }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.phone { width: 100%; max-width: 330px; height: auto; border: 9px solid var(--night); border-radius: 46px; background: var(--night); }
+
+.hero { position: relative; overflow: hidden; padding: 0 var(--edge); background: var(--lime); border-radius: 0 0 36px 36px; }
+.top { display: flex; align-items: center; gap: 28px; padding: 22px 0; font-weight: 500; }
+.top b { display: flex; align-items: center; gap: 8px; margin-right: auto; font: 700 20px Unbounded, system-ui, sans-serif; letter-spacing: -.02em; }
+.top b svg { width: 40px; height: 40px; margin-left: -9px; }
+.top a { padding: 10px 0; }
+.hero .split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px; }
+.hero .words { padding: 72px 0 96px; align-self: center; }
+.stage { position: relative; height: 610px; align-self: end; }
+.stage .phone { position: absolute; left: 50%; top: 24px; width: 330px; margin-left: -165px; }
+.stage svg { position: absolute; bottom: -70px; width: 200px; height: auto; }
+.stage svg:nth-of-type(1) { left: calc(50% - 290px); transform: rotate(-11deg); }
+.stage svg:nth-of-type(2) { left: calc(50% + 90px); transform: rotate(11deg); }
+
+.collect { padding: 120px var(--edge) 96px; }
+.collect header { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; }
+.collect header p { margin: 0; }
+.shelf { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); row-gap: 34px; margin-top: 56px; }
+.shelf button { padding: 0 9%; border: 0; border-bottom: 10px solid var(--night); background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.shelf button:first-child, .shelf button:nth-child(10n+1) { border-bottom-left-radius: 5px; }
+.shelf button:nth-child(10n) { border-bottom-right-radius: 5px; }
+.shelf svg { width: 100%; height: auto; transform-origin: 50% 100%; }
+.shelf .new svg { animation: found .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes found { from { transform: scale(.8, .7); } }
+.told { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; min-height: 60px; margin-top: 24px; }
+.told p { margin: 0; }
+.told strong { font-weight: 500; }
+
+.scan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; padding: 104px var(--edge); background: var(--blue); border-radius: 36px; }
+.finder { justify-self: center; width: 100%; max-width: 440px; }
+.lens { position: relative; display: grid; place-items: center; height: 400px; border-radius: 36px; background: var(--night); }
+.lens i { position: absolute; width: 44px; height: 44px; border: 5px solid var(--lime); }
+.lens i:nth-of-type(1) { left: 24%; top: 34px; border-width: 5px 0 0 5px; border-radius: 14px 0 0; }
+.lens i:nth-of-type(2) { right: 24%; top: 34px; border-width: 5px 5px 0 0; border-radius: 0 14px 0 0; }
+.lens i:nth-of-type(3) { left: 24%; bottom: 76px; border-width: 0 0 5px 5px; border-radius: 0 0 0 14px; }
+.lens i:nth-of-type(4) { right: 24%; bottom: 76px; border-width: 0 5px 5px 0; border-radius: 0 0 14px; }
+.lens svg { width: 116px; height: auto; margin-bottom: 42px; }
+.match { position: relative; display: flex; align-items: center; gap: 18px; margin: -48px 20px 0; padding: 18px 22px; border-radius: 22px; background: #fff; line-height: 1.35; }
+.match svg { flex: none; width: 38px; height: auto; }
+.match b { display: block; font-weight: 500; }
+
+.sums { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: center; padding: 128px var(--edge); }
+.pair { display: flex; align-items: flex-start; }
+.pair .phone { width: 52%; max-width: 300px; }
+.pair .phone + .phone { margin: 72px 0 0 -7%; }
+
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.fields section { display: flex; flex-direction: column; overflow: hidden; height: 860px; padding: 88px 56px 0; border-radius: 36px 36px 0 0; }
+.fields section:first-child { padding-left: var(--edge); background: var(--purple); color: #fff; }
+.fields section:last-child { padding-right: var(--edge); background: var(--orange); }
+.fields .phone { flex: none; width: 330px; margin: 52px auto 0; }
+
+.end { padding: 112px var(--edge); background: var(--lime); text-align: center; }
+.end p { margin-left: auto; margin-right: auto; }
+.end .buttons { justify-content: center; }
+footer { padding: 56px var(--edge) 64px; background: var(--night); color: var(--mist); font-size: 16px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+footer nav a { padding: 10px 0; }
+footer p { max-width: 46em; color: #ABABC0; }
+footer :focus-visible, .fields section:first-child :focus-visible { outline-color: var(--lime); }
+
+@media (max-width: 860px) {
+  body { font-size: 17px; }
+  .hero .split, .collect header, .scan, .sums, .fields { grid-template-columns: minmax(0, 1fr); }
+  .hero .split { gap: 0; }
+  .hero .words { padding: 28px 0 32px; }
+  .top { gap: 18px; padding: 14px 0; }
+  .stage { height: 430px; }
+  .stage .phone { width: 256px; margin-left: -128px; border-width: 7px; border-radius: 38px; }
+  .stage svg { width: 132px; bottom: -48px; }
+  .stage svg:nth-of-type(1) { left: calc(50% - 184px); }
+  .stage svg:nth-of-type(2) { left: calc(50% + 52px); }
+  .collect { padding-top: 80px; padding-bottom: 64px; }
+  .shelf { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 24px; margin-top: 36px; }
+  .shelf button:nth-child(5n+1) { border-bottom-left-radius: 5px; }
+  .shelf button:nth-child(5n) { border-bottom-right-radius: 5px; }
+  .told { min-height: 88px; }
+  .scan { gap: 44px; padding-top: 72px; padding-bottom: 72px; }
+  .lens { height: 360px; }
+  .sums { gap: 44px; padding-top: 84px; padding-bottom: 88px; }
+  .pair { order: 1; justify-content: center; }
+  .pair .phone { border-width: 6px; border-radius: 28px; }
+  .fields section, .fields section:first-child, .fields section:last-child { height: 700px; padding: 68px var(--edge) 0; }
+  .fields section:first-child { height: 800px; }
+  .fields section:last-child { margin-top: -36px; }
+  .fields .phone { width: 290px; margin-top: 40px; }
+  .end { padding-top: 80px; padding-bottom: 80px; }
+}
+@media (max-width: 430px) { .buttons { flex-direction: column; } .button { justify-content: center; } .top .help { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shelf .new svg { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <header class="top">
+    <b><svg viewBox="0 0 200 200" aria-hidden="true"><mask id="m"><path d="M0 0H200V200H0Z" fill="#fff"/><path d="M128 8L62 108H94L72 192L140 88H107Z"/></mask><path mask="url(#m)" fill="#15151F" d="M66 22H134C139 22 141 25 141 29C141 38 154 42 154 56V148C154 160 146 163 143 172C141 177 138 178 134 178H66C62 178 59 177 57 172C54 163 46 160 46 148V56C46 42 59 38 59 29C59 25 61 22 66 22Z"/></svg>Buzzotek</b>
+    <a class="help" href="support.html">Help</a>
+    <a href="/app">Web version</a>
+  </header>
+  <main class="split">
+    <div class="words">
+      <h1>Track your energy drinks. Collect every can.</h1>
+      <p>Buzzotek adds up the caffeine and the cost, and gives every new can you try a place on your shelf. It's free.</p>
+      <div class="buttons">
+        <a class="button main" href="https://apps.apple.com/app/id6852137378">Get it on the App Store</a>
+        <a class="button" href="/app">Use it in your browser</a>
+      </div>
+    </div>
+    <div class="stage">
+      <svg data-can="caribbean" aria-hidden="true"></svg>
+      <svg data-can="mango-loco" aria-hidden="true"></svg>
+      <img class="phone" src="img/home.webp" width="720" height="1561" alt="The Home screen: one drink today, 160 mg caffeine, 17.90 kr spent, and a can that fills up with the day's caffeine.">
+    </div>
+  </main>
+</div>
+
+<section class="collect">
+  <header>
+    <h2>More than 180 cans are waiting to be found</h2>
+    <p>Log a drink for the first time and its can joins your collection. Achievements reward trying something different, never drinking more. Tap a grey can to see how it feels.</p>
+  </header>
+  <div class="shelf" id="shelf"></div>
+  <div class="told"><p id="told" aria-live="polite"></p><p id="count"></p></div>
+</section>
+
+<section class="scan">
+  <div class="words">
+    <h2>Point your camera at the can</h2>
+    <p>The scanner recognises the drink and fills in its size, caffeine and usual price. You check that it's right before anything is saved.</p>
+    <p>Would you rather not use the camera? Pick the drink from the list, or add one that's missing.</p>
+  </div>
+  <div class="finder" aria-hidden="true">
+    <div class="lens"><i></i><i></i><i></i><i></i><svg data-can="wild-berry"></svg></div>
+    <div class="match"><svg data-can="wild-berry"></svg><div><b>Sparkling Wild Berry</b>Celsius, 355 ml<br>200 mg caffeine</div></div>
+  </div>
+</section>
+
+<section class="sums">
+  <div class="pair">
+    <img class="phone" loading="lazy" src="img/statistics.webp" width="720" height="1561" alt="Statistics for a month: 12 drinks and 2 090 mg caffeine, with a bar for each day.">
+    <img class="phone" loading="lazy" src="img/history.webp" width="720" height="1561" alt="History: a calendar that marks the days with a drink, and the list below it.">
+  </div>
+  <div class="words">
+    <h2>See what it adds up to</h2>
+    <p>Follow your drinks, caffeine and spending by week, month or year, and look up any day in the calendar.</p>
+    <p>You choose the daily caffeine level that the app measures against.</p>
+  </div>
+</section>
+
+<div class="fields">
+  <section>
+    <h2>Your year, Wrapped</h2>
+    <p>Your top brand, favourite drink and busiest month, told as a story. Share it as a picture if you like.</p>
+    <img class="phone" loading="lazy" src="img/wrapped.webp" width="720" height="1561" alt="The first page of 2026 Energy Wrapped, with three cans.">
+  </section>
+  <section>
+    <h2>Compare shelves with friends</h2>
+    <p>See which cans they found that you haven't. They never see when, how often or how much you drink.</p>
+    <img class="phone" loading="lazy" src="img/friend.webp" width="720" height="1561" alt="A friend's collection: Sam has found 63 of 188 cans.">
+  </section>
+</div>
+
+<section class="end">
+  <h2>Start your shelf</h2>
+  <p>Free, with no ads and no tracking. You only need an account for the scanner, friends and keeping your log on several phones.</p>
+  <div class="buttons">
+    <a class="button main" href="https://apps.apple.com/app/id6852137378">Get it on the App Store</a>
+    <a class="button" href="/app">Use it in your browser</a>
+  </div>
+</section>
+
+<footer>
+  <nav aria-label="More">
+    <a href="support.html">Help and contact</a>
+    <a href="privacy.html">Privacy policy</a>
+    <a href="delete-account.html">Delete your account</a>
+    <a href="mailto:support@buzzotek.app">support@buzzotek.app</a>
+  </nav>
+  <p>For ages 16 and up. Buzzotek is not medical advice. Caffeine values can differ between countries, so check the can. Energy drinks are not suitable for children or during pregnancy, and people sensitive to caffeine should be careful.</p>
+  <p>Buzzotek is independent and not affiliated with any drink brand. Brand names only identify products, and the cans are our own drawings. The screens show example data.</p>
+</footer>
+
+<script>
+{
+  // The same drawings as src/components/drinks, and a few drinks from src/data/catalogue.ts.
+  const BODY = 'M17 13C17 22 4 25 4 38V183C4 196 14 198 16 206Q50 213 84 206C86 198 96 196 96 183V38C96 25 83 22 83 13Z';
+  const PATTERNS = {
+    peaks: (c) => `<g fill="${c}"><path d="M0 216V176L18 146L31 168L52 128L70 162L84 142L100 170V216Z"/><path d="M0 30L14 58L27 38L44 70L60 36L78 60L100 28V0H0Z"/></g>`,
+    halves: (c) => `<path d="M0 0H100V78H0ZM0 216V176L100 134V216Z" fill="${c}"/>`,
+    waves: (c) => `<g stroke="${c}" stroke-width="13" fill="none"><path d="M-6 154C16 138 32 172 54 156S90 140 110 158"/><path d="M-6 182C16 166 32 200 54 184S90 168 110 186"/><path d="M-6 50C16 34 32 68 54 52S90 36 110 54"/></g>`,
+    rings: (c) => `<g stroke="${c}" fill="none" stroke-width="10"><circle cx="84" cy="186" r="24"/><circle cx="84" cy="186" r="46"/><circle cx="10" cy="36" r="22"/></g>`,
+    slashes: (c) => `<g stroke="${c}" stroke-width="15"><path d="M-10 214L70 134M26 226L112 140M-10 74L64 0M-10 34L30 -6"/></g>`,
+    steps: (c) => `<path fill="${c}" d="M0 146H26V160H51V174H76V188H100V216H0ZM0 34H100V46H0Z"/>`,
+  };
+  // id, brand, name, flavour, code, base colour, second colour, pattern, dark letters, found from the start
+  const CANS = [
+    ['caribbean', 'NOCCO', 'Caribbean', 'pineapple', 'Ca', '#F6D34C', '#2BB6A8', 'waves', 1, 1],
+    ['pipeline', 'Monster Energy', 'Pipeline Punch', 'passion fruit, orange and guava', 'Pp', '#F48FB1', '#3C7DD9', 'peaks', 1],
+    ['blue', 'Red Bull', 'Blue Edition', 'blueberry', 'Be', '#3358C9', '#A9BCFF', 'halves', 0, 1],
+    ['kiwi', 'Celsius', 'Kiwi Guava', 'kiwi and guava', 'Kg', '#7CC57A', '#F28FA5', 'rings', 1],
+    ['mango-loco', 'Monster Energy', 'Mango Loco', 'mango', 'Lo', '#2FA7D8', '#FF9A2E', 'peaks', 1, 1],
+    ['cassis', 'NOCCO', 'Cassis Summer', 'blackcurrant', 'Cs', '#5C2A63', '#E58CC0', 'waves', 0],
+    ['peach', 'Red Bull', 'Peach Edition', 'peach', 'Pe', '#F59A84', '#FFE0D6', 'halves', 1],
+    ['battery', 'Battery', 'Original', 'classic', 'Ba', '#1F2126', '#E23B3B', 'steps', 0, 1],
+    ['volt', 'Celsius', 'Volt Vibe', 'lemon, peach and lychee', 'Vv', '#F2EB3D', '#7A4FD0', 'rings', 1],
+    ['paradise', 'Monster Energy', 'Ultra Paradise', 'kiwi and lime, sugar free', 'Up', '#7FD6B4', '#1C7A5C', 'peaks', 1],
+    ['orange', 'NOCCO', 'Focus Black Orange', 'orange', 'Fb', '#24232B', '#FF8A2B', 'waves', 0],
+    ['wild-berry', 'Celsius', 'Sparkling Wild Berry', 'berry', 'Wb', '#6A5ACD', '#F08CC0', 'rings', 0, 1],
+    ['powerking', 'Powerking', 'Mango', 'mango', 'Pm', '#FFAA33', '#FFE2A8', 'slashes', 1],
+    ['green', 'Red Bull', 'Green Edition', 'cactus', 'Ge', '#4FA866', '#C8F0C9', 'halves', 1],
+    ['miami', 'NOCCO', 'Miami Strawberry', 'strawberry', 'Mi', '#F58CB4', '#5CC9D6', 'waves', 1, 1],
+    ['khaotic', 'Monster Energy', 'Khaotic', 'orange and tropical', 'Kh', '#F07F2A', '#2B2140', 'peaks', 1],
+    ['prime', 'Prime Energy', 'Original', 'mixed fruit, sugar free', 'Pr', '#DDE3EE', '#2F62D9', 'slashes', 1],
+    ['cherry', 'Red Bull', 'Cherry Edition', 'cherry and sakura', 'Ch', '#C92F55', '#FFD0DC', 'halves', 0, 1],
+    ['apple', 'Celsius', 'Fresh Apple', 'apple', 'Fa', '#8CCB5E', '#E8F7C9', 'rings', 1],
+    ['fiesta', 'Monster Energy', 'Ultra Fiesta', 'mango, sugar free', 'Uf', '#38B7C7', '#FFC24A', 'peaks', 1],
+  ].map(([id, brand, name, flavour, code, base, second, pattern, dark, found]) => ({ id, brand, name, flavour, code, base, second, pattern, dark, found: !!found }));
+
+  let clips = 0;
+  const letters = (y, size, fill, text) => `<text x="50" y="${y}" font-size="${size}" font-family="Unbounded, sans-serif" font-weight="700" text-anchor="middle" fill="${fill}">${text}</text>`;
+  const draw = (can) => {
+    const clip = `can${clips++}`;
+    return `<clipPath id="${clip}"><path d="${BODY}"/></clipPath><g clip-path="url(#${clip})"><path fill="${can.base}" d="M0 0H100V216H0Z"/>${PATTERNS[can.pattern](can.second)}<path fill="${can.base}" d="M0 78H100V128H0Z"/><path fill="#fff" opacity=".28" d="M10 20H19V210H10Z"/><path opacity=".13" d="M80 0H100V216H80Z"/><path fill="#C5C8D3" d="M0 200H100V216H0Z"/></g>${letters(115, 36, can.dark ? '#15151F' : '#fff', can.code)}<ellipse cx="50" cy="13" rx="33" ry="6.5" fill="#D9DCE6"/><ellipse cx="50" cy="13" rx="27" ry="4.4" fill="#A9ADBC"/><rect x="41" y="9.5" width="18" height="4.5" rx="2.2" fill="#E9EBF2"/>`;
+  };
+  const HIDDEN = `<path fill="#DFDFE9" d="${BODY}"/><ellipse cx="50" cy="13" rx="33" ry="6.5" fill="#DFDFE9"/>${letters(131, 64, '#5D5D72', '?')}`;
+
+  for (const svg of document.querySelectorAll('[data-can]')) {
+    svg.setAttribute('viewBox', '0 0 100 216');
+    svg.innerHTML = draw(CANS.find((can) => can.id === svg.dataset.can));
+  }
+
+  const shelf = document.getElementById('shelf');
+  const told = document.getElementById('told');
+  const show = (button, can) => {
+    button.innerHTML = `<svg viewBox="0 0 100 212" aria-hidden="true">${can.found ? draw(can) : HIDDEN}</svg>`;
+    button.setAttribute('aria-label', can.found ? `${can.name}, ${can.brand}` : 'Hidden can, tap to find it');
+  };
+  const count = () => {
+    const found = CANS.filter((can) => can.found).length;
+    document.getElementById('count').textContent = found < CANS.length ? `${found} of ${CANS.length} found` : 'All found here. The app has over 160 more.';
+  };
+  for (const can of CANS) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    show(button, can);
+    button.addEventListener('click', () => {
+      const isNew = !can.found;
+      can.found = true;
+      if (isNew) {
+        show(button, can);
+        button.classList.add('new');
+        count();
+      }
+      told.innerHTML = `<strong>${isNew ? 'New can: ' : ''}${can.name}</strong><br>${can.brand}, ${can.flavour}`;
+    });
+    shelf.append(button);
+  }
+  count();
+
+  // There is no Android app yet, so the web version comes first there.
+  if (/android/i.test(navigator.userAgent)) {
+    for (const row of document.querySelectorAll('.buttons')) {
+      const [store, web] = row.children;
+      store.classList.remove('main');
+      web.classList.add('main');
+      row.prepend(web);
+    }
+  }
+}
+</script>
+</body>
+</html>

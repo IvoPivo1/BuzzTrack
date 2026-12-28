@@ -167,3 +167,7 @@ The name comes from `app.json`; `appName.test.ts` finds the few files that need 
 Storage keys, the Expo `slug` and the local Supabase `project_id` keep the old one, because changing
 the first two would leave the drinks and sign-in already on people's phones behind. Users see none of them.
 The repository kept its name too, so the web addresses did not change.
+
+**The website is a promo page, and the web version lives in `/app` on the same address.** A browser keeps
+drinks and the sign-in per domain, so a subdomain would have signed everyone out. Home Screen
+icons saved before the move still open the top of the site, which sends them on to `/app`.

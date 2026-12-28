@@ -26,7 +26,8 @@ the computer must be on the same Wi-Fi. Press `w` to open it in a browser instea
 | `npm run lint` | ESLint |
 | `npm run test:cloud` | Sync and the scan function against a real Supabase, see `supabase/tests` |
 | `npx supabase test db` | Database rules: who can read and change what |
-| `npm run site` | Makes the privacy, account deletion and support pages in `public`, which the web version serves |
+| `npm run build:web` | Builds the whole website: the promo page and the web version in `/app` |
+| `npm run site` | Makes the privacy, account deletion and support pages in `public`, which the website serves |
 | `npm run brand` | Renders the logo and app icons from the paths in `src/components/brand/mark.ts` |
 
 ## Accounts and sync
@@ -79,13 +80,15 @@ npx eas-cli@latest submit --platform ios
 The texts, privacy answers and age answers for both stores are in [docs/store-listing.md](docs/store-listing.md).
 The app ids `com.buzzotek.app` in `app.json` can't be changed after the first release.
 
-## Web version
+## Website
 
-A browser version for testers, who only need the link. `vercel.json` holds everything Vercel needs: import
+https://buzzotek.app is a promo page, written by hand in `site/`. The browser version of the app, for people
+without an iPhone, is at https://buzzotek.app/app. It used to be at the top, so `vercel.json` forwards its old
+addresses. Keep that for `/friends`: the invites that the iPhone app sends use it. `vercel.json` also holds everything Vercel needs: import
 the repository there and add the two values from `.env.example` as environment variables. Every merge to
 `main` then updates the site. Reminders and making the Wrapped picture only exist in the phone app.
 
-`npx expo export --platform web` makes the same files in `dist`.
+`npm run build:web` makes the same files in `dist`.
 
 ## Reports
 
@@ -116,6 +119,7 @@ src/sync         Keeps the phone and the account equal. Plain TypeScript, fully 
 src/cloud        Supabase: sign-in, the scanner and the calls sync needs.
 src/state        App state on top of the storage.
 src/theme        Colours, type, spacing and haptics.
+site             The promo page at buzzotek.app.
 supabase         Database tables, access rules, the scan function, emails and their tests.
 ```
 

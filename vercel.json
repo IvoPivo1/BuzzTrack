@@ -2,11 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "node scripts/check-build-env.mjs && npx expo export --platform web",
+  "buildCommand": "node scripts/check-build-env.mjs && node scripts/build-web.mjs",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!_expo/|assets/).*)", "destination": "/index.html" }],
+  "redirects": [
+    {"source": "/friends/:path*", "destination": "/app/friends/:path*", "permanent": false},
+    {"source": "/log/:path*", "destination": "/app/log/:path*", "permanent": false},
+    {"source": "/entry/:path*", "destination": "/app/entry/:path*", "permanent": false},
+    {"source": "/collected/:path*", "destination": "/app/collected/:path*", "permanent": false},
+    {"source": "/wrapped/:path*", "destination": "/app/wrapped/:path*", "permanent": false},
+    {"source": "/:page(collection|history|statistics|account|compare|my-drink|privacy|profile|scan)", "destination": "/app/:page", "permanent": false}
+  ],
+  "rewrites": [{ "source": "/app/((?!_expo/|assets/).*)", "destination": "/app/index.html" }],
   "headers": [
-    { "source": "/_expo/static/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/app/_expo/static/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
     { "source": "/canvaskit.wasm", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] }
   ]
 }
