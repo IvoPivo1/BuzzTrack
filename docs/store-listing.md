@@ -27,7 +27,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 > Widgets for the Home Screen and Lock Screen show today's drinks and caffeine, and one opens the scanner.
 >
 > FILL THE ALBUM
-> More than 180 drinks are waiting in your collection, and every one you try for the first time takes its place. Achievements reward variety, never drinking more.
+> More than 300 drinks are waiting in your collection, and every one you try for the first time takes its place. Achievements reward variety, never drinking more.
 >
 > COMPARE WITH FRIENDS
 > Add friends with a code and see which cans they have found that you haven't. If you like, share what you had today and your star ratings, and react with an emoji. Both are off until you switch them on.

@@ -106,7 +106,7 @@ describe('the album', () => {
 
   test('every catalogue flavour belongs to a family', () => {
     const other = CATALOGUE.filter((p) => flavourFamilies(p.flavour).includes('Other')).map((p) => p.flavour);
-    expect(other.filter((f) => !/^(Mixed fruit|Coffee|Foam candy|Spritz)/.test(f))).toEqual([]);
+    expect(other.filter((f) => !/^(Mixed fruit|Coffee|Foam candy|Spritz|Sparkling wine|Vanilla|Bubble gum|Banana|Cotton candy)/.test(f))).toEqual([]);
     expect(flavourFamilies('Kiwi and lime, sugar free')).toEqual(['Citrus', 'Tropical']);
     expect(flavourFamilies('')).toEqual(['Other']);
   });

@@ -1,5 +1,5 @@
 /**
- * Starter catalogue for the Swedish market.
+ * Starter catalogue: the Swedish market first, then the most popular brands nearby.
  *
  * The app starts from this list and then follows the `products` table in Supabase, where
  * products can be added without an app update. After changing it, run
@@ -14,7 +14,7 @@
  *
  * Checked against a second source on 2026-12-25: Red Bull 250 ml (redbull.com), Celsius Citron
  * Lime and NOCCO Focus Black Orange (apotea.se), NOCCO Caribbean (ocado.com). Prime Ice Pop has
- * 140 mg in the United Kingdom, but the Swedish can of Original has 99, so it stays unknown here.
+ * 140 mg in the United Kingdom. The values here are for the Swedish can.
  *
  * The later additions, also read 2026-12-25, cover flavours sold in Sweden since 2023:
  *   https://maviix.com/articles/nocco-smaker (and its pages on Monster, Red Bull, Celsius and
@@ -23,6 +23,19 @@
  * Sources disagree on Monster Absolutely Zero: 160 mg on the 2026 label, 150 in the 2023 table.
  * Ultra Vice Guava and Ruby Red have 160 mg in Sweden, unlike most of the Ultra line.
  * NOCCO has 105 mg in Norway, Denmark and Iceland. The values here are for the Swedish can.
+ *
+ * The most popular brands of the other Nordic countries, Germany, the United Kingdom and the
+ * Balkans were added on 2026-12-29. Brands were picked from market reports, consumer surveys and
+ * shops' best-seller lists, flavours from what is on sale now. Caffeine comes from the makers' own
+ * pages and the labels that shops copy:
+ *   energino.dk, state.nu, harboe.com (Denmark)
+ *   hartwall.fi, kespro.com, k-ruoka.fi, s-kaupat.fi, olvi.fi (Finland)
+ *   ringnes.no, ernær.no (Norway), rewe.de (Germany), tesco.com, sainsburys.co.uk (United Kingdom)
+ *   and the brands' own sites and local shops for the rest.
+ * Shops' labels disagree on Rockstar, 31 or 32 mg per 100 ml; the German label's 31 is used. Prime
+ * Ice Pop and Blue Raspberry have 30 mg per 100 ml on the Swedish label (mathem.se, mat-online.se).
+ * X-Ray Original is null because the old and new recipe differ, 16 or 32 mg per 100 ml.
+ * "Booster" is the name of both a Danish and a German brand, so each has its maker in the name.
  *
  * Prices are rough shelf prices in SEK, meant only as an editable starting point.
  * Can colours are our own illustration, not the brands' packaging.
@@ -231,18 +244,30 @@ export const CATALOGUE: readonly Product[] = [
     ['peach-fizz', 'Peach Fizz', 'Peach', 'Pf', '#FFB59A', '#D4526A', 200],
   ]),
   ...line({ slug: 'rockstar', brand: 'Rockstar', pattern: 'dots', category: 'energy', volumeMl: 500, priceSek: 17.9 }, [
-    ['original', 'Original', 'Classic', 'Rs', '#1B1B20', '#F2C230', null],
-    ['xdurance-blueberry', 'Xdurance Blueberry', 'Blueberry', 'Xb', '#2D5FB8', '#BFD9FF', null],
-    ['punched-guava', 'Punched Guava', 'Guava', 'Gu', '#F07C8E', '#FFE08A', null],
+    ['original', 'Original', 'Classic', 'Rs', '#1B1B20', '#F2C230', 155],
+    ['xdurance-blueberry', 'Xdurance Blueberry', 'Blueberry', 'Xb', '#2D5FB8', '#BFD9FF', 155],
+    ['punched-guava', 'Punched Guava', 'Guava', 'Gu', '#F07C8E', '#FFE08A', 155],
+    ['juiced-el-mango', 'Juiced El Mango', 'Mango and apple', 'Em', '#F59A2B', '#2F8F5B', 155],
   ]),
   ...line({ slug: 'battery', brand: 'Battery', pattern: 'steps', category: 'energy', volumeMl: 330, priceSek: 14.9 }, [
     ['original', 'Original', 'Classic', 'Ba', '#1F2126', '#E23B3B', 106],
     ['no-calories', 'No Calories', 'Classic, sugar free', 'Nc', '#D5D9E0', '#E23B3B', 106],
+    ['jungled', 'Jungled', 'Tropical fruit', 'Ju', '#2F8F5B', '#F6C544', 106],
+    ['juiced-bright', 'Juiced Bright', 'Sour apple', 'Jb', '#9BD13C', '#1F2126', 106],
+  ]),
+  ...line({ slug: 'battery', brand: 'Battery', pattern: 'steps', category: 'energy', volumeMl: 500, priceSek: 24.9 }, [
+    ['fresh', 'Fresh', 'Exotic fruit', 'Fr', '#F2B43A', '#1F2126', 160],
+    ['remix', 'Remix', 'Strawberry and lime', 'Rx', '#E8486A', '#A9D94B', 160],
+    ['whirl', 'Whirl', 'Blue raspberry', 'Wh', '#2E9BE6', '#E23B3B', 160],
+    ['peachberry', 'Peachberry', 'Peach and raspberry', 'Pb', '#F7A27C', '#C9305C', 160],
+    ['blueberry', 'Blueberry', 'Blueberry', 'Bl', '#3B4FA3', '#B9C8FF', 160],
+    ['juiced-citrus', 'Juiced Citrus', 'Pink grapefruit and orange', 'Jc', '#F58A5B', '#FFE08A', 160],
+    ['charged-exotic-fruits', 'Charged Exotic Fruits', 'Exotic fruit, sugar free', 'Ce', '#EDEFF4', '#F08A2B', 160],
   ]),
   ...line({ slug: 'prime', brand: 'Prime Energy', pattern: 'slashes', category: 'performance', volumeMl: 330, priceSek: 24.9 }, [
     ['original', 'Original', 'Mixed fruit, sugar free', 'Pr', '#DDE3EE', '#2F62D9', 99],
-    ['ice-pop', 'Ice Pop', 'Berry and citrus, sugar free', 'Ip', '#4A8CF0', '#F0525F', null],
-    ['blue-raspberry', 'Blue Raspberry', 'Raspberry, sugar free', 'Br', '#2E9BE6', '#0F3F86', null],
+    ['ice-pop', 'Ice Pop', 'Berry and citrus, sugar free', 'Ip', '#4A8CF0', '#F0525F', 99],
+    ['blue-raspberry', 'Blue Raspberry', 'Raspberry, sugar free', 'Br', '#2E9BE6', '#0F3F86', 99],
   ]),
   ...line({ slug: 'clean-drink', brand: 'Clean Drink', pattern: 'dots', category: 'performance', volumeMl: 330, priceSek: 23.9 }, [
     ['watermelon', 'Vattenmelon', 'Watermelon', 'Va', '#F47C80', '#4FB56B', 180],
@@ -278,5 +303,166 @@ export const CATALOGUE: readonly Product[] = [
     ['protein-peach', 'Peach Nektar Protein', 'Peach and nectarine, sugar free', 'Pn', '#F9B48C', '#26324F', 178],
     ['electrolytes-pink-lemonade', 'Pink Lemonade Elektrolytes', 'Pink lemonade, sugar free', 'Pd', '#F79AB4', '#26324F', 178],
     ['electrolytes-yuzu-lime', 'Yuzu Lime Elektrolytes', 'Yuzu and lime, sugar free', 'Py', '#D6E457', '#26324F', 178],
+  ]),
+  ...line({ slug: 'faxe-kondi-booster', brand: 'Faxe Kondi Booster', pattern: 'waves', category: 'energy', volumeMl: 500, priceSek: 17.9 }, [
+    ['original', 'Original', 'Lemon and lime', 'Bo', '#1E7A46', '#F4E03A', 160],
+    ['free', 'Free', 'Lemon and lime, sugar free', 'Fr', '#E6EDF0', '#1E7A46', 160],
+    ['black-edition', 'Black Edition', 'Classic', 'Be', '#1A1B20', '#3FBF6B', 160],
+    ['black-edition-zero', 'Black Edition Zero', 'Classic, sugar free', 'Bz', '#3A3D46', '#D5D9E0', 160],
+    ['blue-boost-zero', 'Blue Boost Zero', 'Citrus, sugar free', 'Bb', '#2F7FE0', '#BFE3FF', 160],
+    ['pineapple-boost', 'Pineapple Boost', 'Pineapple', 'Pi', '#F2C93A', '#2E8B57', 160],
+    ['exotic-boost', 'Exotic Boost', 'Exotic fruit and pineapple', 'Ex', '#F28A2E', '#7B2F8F', 160],
+    ['red-berry-boost', 'Red Berry Boost', 'Red berries', 'Rb', '#C92C46', '#FFC2CC', 160],
+    ['lemon', 'Lemon', 'Lemon', 'Le', '#F6E24A', '#1E7A46', 160],
+    ['energy', 'Energy', 'Classic and blueberry', 'En', '#27408B', '#8FD0F5', 160],
+    ['orange-boost', 'Orange Boost', 'Orange', 'Or', '#F5822A', '#FFE0B8', 160],
+    ['bubbly-boost', 'Bubbly Boost', 'Sparkling wine', 'Bu', '#D9B65C', '#3B2A12', 160],
+    ['sour-cherry-boost-zero', 'Sour Cherry Boost Zero', 'Cherry, sugar free', 'Sc', '#8E1F3A', '#F58CA0', 160],
+    ['icy-boost-zero', 'Icy Boost Zero', 'Vanilla, sugar free', 'Ic', '#DDF0FA', '#4B9FE8', 160],
+    ['bubble-boost', 'Bubble Boost', 'Bubble gum', 'Bg', '#F58CBF', '#3FA9E0', 160],
+    ['purple-boost', 'Purple Boost', 'Mangosteen', 'Pu', '#6E3FA3', '#E3C8FF', 160],
+  ]),
+  ...line({ slug: 'cult', brand: 'Cult Energy', pattern: 'slashes', category: 'energy', volumeMl: 500, priceSek: 19.9 }, [
+    ['original', 'Original', 'Classic', 'Cu', '#17181C', '#E03A3A', 160],
+    ['sugar-free', 'Sugar Free', 'Classic, sugar free', 'Cs', '#E3E6EC', '#E03A3A', 160],
+  ]),
+  ...line({ slug: 'state', brand: 'State Energy', pattern: 'halves', category: 'energy', volumeMl: 400, priceSek: 24.9 }, [
+    ['lime-orange', 'Lime/Orange', 'Lime and orange', 'Lo', '#B8DB3C', '#F28A2E', 128],
+    ['lime-orange-zero', 'Lime/Orange Zero', 'Lime and orange, sugar free', 'Lz', '#EDF3DA', '#F28A2E', 128],
+    ['pineapple', 'Pineapple', 'Pineapple', 'Pa', '#F6D34A', '#3F8F4F', 128],
+    ['pineapple-zero', 'Pineapple Zero', 'Pineapple, sugar free', 'Pz', '#FBF1C8', '#3F8F4F', 128],
+    ['passionfruit', 'Passionfruit', 'Passion fruit', 'Pf', '#7D3F98', '#F6C544', 128],
+    ['orange', 'Orange', 'Orange', 'Or', '#F47F2A', '#FFE3BF', 128],
+  ]),
+  ...line({ slug: 'x-ray', brand: 'X-Ray', pattern: 'burst', category: 'energy', volumeMl: 500, priceSek: 14.9 }, [
+    ['original', 'Original', 'Classic', 'Xr', '#1C1F26', '#5FD0E8', null],
+    ['lemon-lime-zero', 'Lemon & Lime Zero', 'Lemon and lime, sugar free', 'Xl', '#D3E84F', '#2F7F4F', 160],
+    ['pink-lemonade', 'Pink Lemonade', 'Pink lemonade', 'Xp', '#F590B2', '#FFE98A', 160],
+  ]),
+  ...line({ slug: 'megaforce', brand: 'Megaforce', pattern: 'peaks', category: 'energy', volumeMl: 500, priceSek: 12.9 }, [
+    ['original', 'Original', 'Classic', 'Mf', '#1B1C22', '#F0C230', 160],
+    ['sugarfree', 'Sugarfree', 'Classic, sugar free', 'Ms', '#DDE2EA', '#3A6FD0', 160],
+    ['solar-citrus', 'Solar Citrus', 'Citrus, sugar free', 'So', '#F6C52E', '#E8603C', 160],
+    ['banana', 'Banana', 'Banana, sugar free', 'Mb', '#F9E065', '#5A3B1E', 160],
+  ]),
+  ...line({ slug: 'ed', brand: 'ED', pattern: 'steps', category: 'energy', volumeMl: 500, priceSek: 19.9 }, [
+    ['original', 'Original', 'Classic', 'Ed', '#C8202F', '#FFFFFF', 160],
+    ['original-no-sugar', 'Original No Sugar', 'Classic, sugar free', 'En', '#EEF0F4', '#C8202F', 160],
+    ['lemon-no-sugar', 'Lemon No Sugar', 'Lemon, sugar free', 'El', '#F5E24D', '#2B2D33', 160],
+    ['raspberry-no-sugar', 'Raspberry No Sugar', 'Raspberry, sugar free', 'Er', '#E0436F', '#FFD3DF', 160],
+    ['dragonfruit-frost-edition', 'Dragonfruit Frost Edition', 'Dragon fruit and cranberry', 'Df', '#D8489A', '#C9F0F7', 160],
+    ['passion-boost-no-sugar', 'Passion Boost No Sugar', 'Passion fruit, sugar free', 'Pb', '#D9A93A', '#6E2F7F', 160],
+    ['hydrated-blue-raspberry', 'HydratED Blue Raspberry', 'Blue raspberry', 'Hb', '#3AA5E8', '#EAF7FF', 160],
+    ['extra-caffeine-no-sugar', 'Extra Caffeine No Sugar', 'Classic, sugar free', 'Ec', '#23252C', '#F03A3A', 200],
+  ]),
+  ...line({ slug: 'euro-shopper', brand: 'Euro Shopper (ES)', pattern: 'halves', category: 'energy', volumeMl: 500, priceSek: 10.9 }, [
+    ['original', 'Original', 'Classic', 'Es', '#D92B2B', '#2A4FA8', 150],
+    ['sugar-free', 'Sugar Free', 'Classic, sugar free', 'Sf', '#3F7FD6', '#F2F4F8', null],
+  ]),
+  ...line({ slug: 'teho', brand: 'Teho', pattern: 'burst', category: 'energy', volumeMl: 500, priceSek: 18.9 }, [
+    ['original', 'Original', 'Classic', 'Te', '#E8A21E', '#1B1C22', 160],
+    ['kirpee-mansikka', 'Kirpee Mansikka', 'Sour strawberry', 'Km', '#E8405A', '#FFE08A', 160],
+    ['viilee-paaryna', 'Viilee Päärynä', 'Pear', 'Vp', '#B9D65A', '#2F6F4F', 160],
+  ]),
+  ...line({ slug: 'teho', brand: 'Teho', pattern: 'burst', category: 'energy', volumeMl: 330, priceSek: 16.9 }, [
+    ['lime-sugar-free', 'Lime Sokeriton', 'Lime, sugar free', 'Tl', '#A6DB3F', '#1B1C22', 106],
+    ['lime-passion', 'Lime-Passion', 'Lime and passion fruit', 'Lp', '#6FBF4B', '#7D3F98', 106],
+    ['hullu-kallo', 'Hullu Kallo', 'Raspberry and liquorice', 'Hk', '#2A1F2E', '#F04F86', 106],
+    ['tactical-raspberry-citrus', 'Tactical Vadelma-Sitrus', 'Raspberry and citrus, sugar free', 'Tr', '#5A6348', '#F0607F', 180],
+    ['tactical-lemon', 'Tactical Sitruuna', 'Lemon, sugar free', 'Ts', '#6B7350', '#F5E04A', 180],
+  ]),
+  ...line({ slug: 'burn', brand: 'Burn', pattern: 'peaks', category: 'energy', volumeMl: 500, priceSek: 24.9 }, [
+    ['original', 'Original', 'Classic', 'Bn', '#17181C', '#F04A23', 160],
+    ['mango', 'Mango', 'Mango', 'Ma', '#F79A1E', '#3A1A10', 160],
+    ['zero-raspberry', 'Zero Raspberry', 'Raspberry, sugar free', 'Zr', '#D62F66', '#FFD0DF', 160],
+    ['zero-peach', 'Zero Peach', 'Peach, sugar free', 'Zp', '#F9A77F', '#8F2F1F', 160],
+  ]),
+  ...line({ slug: 'burn', brand: 'Burn', pattern: 'peaks', category: 'energy', volumeMl: 250, priceSek: 14.9 }, [
+    ['apple-kiwi', 'Apple Kiwi', 'Apple and kiwi', 'Ak', '#8CC63F', '#2F4F1F', 80],
+    ['sour-twist', 'Sour Twist', 'Green apple', 'St', '#C6E03A', '#17181C', 80],
+    ['fruit-punch', 'Fruit Punch', 'Tropical punch', 'Fp', '#E0364A', '#FFC23A', 80],
+    ['orange-fire', 'Orange Fire', 'Orange', 'Of', '#F5701E', '#FFE08A', 80],
+    ['zero-sugar', 'Zero Sugar', 'Classic, sugar free', 'Zs', '#C9CED8', '#F04A23', 80],
+  ]),
+  ...line({ slug: 'effect', brand: 'effect', pattern: 'rings', category: 'energy', volumeMl: 330, priceSek: 15.9 }, [
+    ['classic', 'Classic', 'Classic', 'Ef', '#1A1C22', '#D9DEE6', 106],
+    ['zero', 'Zero', 'Classic, sugar free', 'Ze', '#E9ECF1', '#1A1C22', 106],
+    ['black-acai', 'Black Açaí', 'Açaí berry', 'Ba', '#2A1838', '#B066D9', 73],
+    ['black-acai-zero', 'Black Açaí Zero', 'Açaí berry, sugar free', 'Bz', '#B9A3CC', '#2A1838', 73],
+    ['bubble-gum', 'Bubble Gum', 'Bubble gum', 'Bu', '#F78FC0', '#4BB5E8', 106],
+    ['coconut-blueberry', 'Coconut Blueberry', 'Coconut and blueberry', 'Cb', '#4F66C4', '#F5F0E6', 106],
+    ['habibi-berry', 'Habibi Berry', 'Raspberry, grape and blackcurrant', 'Hb', '#8F2A6E', '#E8C24A', 106],
+    ['strawberry-apricot', 'Strawberry Apricot', 'Strawberry and apricot', 'Sa', '#F2606A', '#FFC27A', 106],
+    ['grape-mint', 'Grape Mint', 'Grape and mint', 'Gm', '#6F4BB0', '#9BE3C6', 106],
+  ]),
+  ...line({ slug: '28-black', brand: '28 Black', pattern: 'dots', category: 'energy', volumeMl: 250, priceSek: 15.9 }, [
+    ['acai', 'Açaí', 'Açaí berry', 'Ac', '#1B1420', '#A64FC9', 80],
+    ['sour-mango-kiwi', 'Sour Mango-Kiwi', 'Mango and kiwi', 'Mk', '#F2A52E', '#6FB53A', 80],
+  ]),
+  ...line({ slug: 'gonrgy', brand: 'Gönrgy', pattern: 'slashes', category: 'energy', volumeMl: 500, priceSek: 19.9 }, [
+    ['mango-slam', 'Mango Slam', 'Mango', 'Ms', '#FF9F2E', '#D9364A', 160],
+    ['paradise-punch', 'Paradise Punch', 'Tropical punch', 'Pp', '#F0508A', '#FFD04A', 160],
+    ['kaktus-kick', 'Kaktus Kick', 'Cactus', 'Kk', '#5FBF6B', '#F07FB0', 160],
+    ['apfelringe', 'Apfelringe', 'Apple ring candy', 'Ar', '#B4DB48', '#E8483F', 160],
+    ['cola-cherry', 'Cola Cherry', 'Cola and cherry', 'Cc', '#4A1F1A', '#E8364F', 160],
+    ['lucky-cherry', 'Lucky Cherry', 'Cherry and pomegranate', 'Lc', '#C21F3F', '#FFC4CF', 160],
+    ['miami-splash', 'Miami Splash', 'Tropical fruit', 'Mi', '#2FC4C9', '#F56FB0', 160],
+    ['viva-fundarina', 'Viva Fundarina', 'Mandarin orange', 'Vf', '#F77F1E', '#FFF0C9', 160],
+    ['white-peach-zero', 'White Peach Zero', 'White peach, sugar free', 'Wp', '#FBDCCB', '#F0806A', 160],
+    ['juneberry-jam-zero', 'Juneberry Jam Zero', 'Juneberry, sugar free', 'Jj', '#7A3A8F', '#F2C3E0', 160],
+    ['blueberry-coconut-zero', 'Blueberry Coconut Zero', 'Blueberry and coconut, sugar free', 'Bc', '#3F5FC0', '#F4F1EA', 160],
+    ['sweet-lemon-zero', 'Sweet Lemon Zero', 'Lemon, sugar free', 'Sl', '#F8E858', '#3F9E5A', 160],
+  ]),
+  ...line({ slug: 'booster-edeka', brand: 'Booster (EDEKA)', pattern: 'burst', category: 'energy', volumeMl: 330, priceSek: 8.9 }, [
+    ['original', 'Original', 'Classic', 'Bo', '#1F3F94', '#F4F6FA', 106],
+    ['absolute-zero', 'Absolute Zero', 'Classic, sugar free', 'Az', '#EDF0F5', '#1F3F94', 106],
+    ['juicy', 'Juicy', 'Cranberry', 'Jy', '#C8283F', '#FFD9A0', 106],
+    ['exotic', 'Exotic', 'Exotic fruit', 'Ex', '#F7A32E', '#2FA060', 106],
+    ['strawberry-apricot', 'Strawberry Apricot', 'Strawberry and apricot', 'Sa', '#F0606F', '#FFC98A', 106],
+    ['blueberry-coconut', 'Blueberry Coconut', 'Blueberry and coconut', 'Bc', '#4358B5', '#F2EEE3', 106],
+    ['juneberry', 'Juneberry', 'Juneberry', 'Jb', '#7F3F98', '#D9B8EA', 106],
+    ['kaktusfrucht', 'Kaktusfrucht', 'Cactus', 'Kf', '#4FB56B', '#F27FA8', 106],
+  ]),
+  ...line({ slug: 'relentless', brand: 'Relentless', pattern: 'peaks', category: 'energy', volumeMl: 500, priceSek: 15.9 }, [
+    ['origin', 'Origin', 'Classic', 'Re', '#16171B', '#C9A24A', 160],
+    ['cherry', 'Cherry', 'Cherry', 'Ch', '#9E1B32', '#F2A3B0', 160],
+    ['fruit-punch', 'Fruit Punch', 'Tropical punch', 'Fp', '#E04A2F', '#FFC84A', 160],
+    ['guava', 'Guava', 'Guava', 'Gv', '#F07F92', '#2F8F6B', 160],
+    ['white-citrus', 'White Citrus', 'Citrus', 'Wc', '#F1F3F6', '#D6C93A', 160],
+  ]),
+  ...line({ slug: 'boost', brand: 'Boost', pattern: 'rings', category: 'energy', volumeMl: 250, priceSek: 8.9 }, [
+    ['original', 'Original', 'Classic', 'Bt', '#1F5FC4', '#F03A3A', 75],
+    ['sugar-free', 'Sugar Free', 'Classic, sugar free', 'Bs', '#DCE6F5', '#1F5FC4', 75],
+    ['red-berry', 'Red Berry', 'Red berries', 'Rb', '#CF2F45', '#FFCCD4', 75],
+    ['mango', 'Mango', 'Mango', 'Bm', '#FBA52E', '#C9402F', 75],
+    ['cherry', 'Cherry', 'Cherry', 'Bc', '#8F1A35', '#F59AAE', 75],
+  ]),
+  ...line({ slug: 'lucozade-alert', brand: 'Lucozade Alert', pattern: 'halves', category: 'energy', volumeMl: 500, priceSek: 16.9 }, [
+    ['original', 'Original', 'Classic', 'La', '#E8471E', '#FFD23A', 160],
+    ['cherry-blast', 'Cherry Blast', 'Cherry', 'Cb', '#B01F3C', '#FFD23A', 160],
+    ['tropical-burst', 'Tropical Burst', 'Tropical fruit', 'Tb', '#F7A62E', '#2FA36B', 160],
+    ['blue-rush', 'Blue Rush', 'Blue raspberry', 'Br', '#2A86E0', '#FFD23A', 160],
+  ]),
+  ...line({ slug: 'hell', brand: 'Hell', pattern: 'burst', category: 'energy', volumeMl: 250, priceSek: 8.9 }, [
+    ['classic', 'Classic', 'Classic', 'He', '#1A1012', '#D9202B', 80],
+    ['zero-classic', 'Zero Classic', 'Classic, sugar free', 'Hz', '#DDE0E6', '#D9202B', 80],
+    ['black-cherry', 'Black Cherry', 'Black cherry', 'Hc', '#4F1026', '#F06A8A', 80],
+    ['cactus-twist', 'Cactus Twist', 'Strawberry and lemon', 'Ct', '#6FC25A', '#F0607A', 80],
+    ['cotton-candy', 'Cotton Candy', 'Cotton candy', 'Cc', '#F7A3CF', '#6FC8F0', 80],
+    ['strong-apple', 'Strong Apple', 'Apple', 'Sa', '#7FBF2F', '#1A1012', 96],
+    ['strong-red-grape', 'Strong Red Grape', 'Red grape', 'Sg', '#7A1F4F', '#D9A3C6', 96],
+    ['strong-watermelon', 'Strong Watermelon', 'Watermelon', 'Sw', '#F05A66', '#2F8F4F', 96],
+  ]),
+  ...line({ slug: 'guarana', brand: 'Guarana', pattern: 'waves', category: 'energy', volumeMl: 250, priceSek: 8.9 }, [
+    ['original', 'Original', 'Classic', 'Gu', '#1F6F3A', '#F2D03A', 80],
+    ['aphrodisiac', 'Aphrodisiac', 'Passion fruit', 'Ga', '#A3203F', '#F7C0CC', 80],
+    ['cactus', 'Cactus', 'Cactus', 'Gc', '#56B86A', '#EAF5D0', 80],
+  ]),
+  ...line({ slug: 'kong-strong', brand: 'Kong Strong', pattern: 'steps', category: 'energy', volumeMl: 250, priceSek: 5.9 }, [
+    ['classic', 'Classic', 'Classic', 'Ks', '#1C1D22', '#F29A1E', 80],
+    ['zero', 'Zero', 'Classic, sugar free', 'Kz', '#E2E5EA', '#F29A1E', 80],
+  ]),
+  ...line({ slug: 'kong-strong', brand: 'Kong Strong', pattern: 'steps', category: 'energy', volumeMl: 500, priceSek: 9.9 }, [
+    ['colossus', 'Colossus', 'Classic', 'Kc', '#2A2C34', '#F2C230', 160],
   ]),
 ];
