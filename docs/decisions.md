@@ -175,6 +175,9 @@ icons saved before the move still open the top of the site, which sends them on 
 
 **There is no leaderboard, and friends never see a total.** Ranking people by cans would reward drinking more.
 
+**Sharing starts with a question, not a switch that is already on.** People with friends are asked once
+(`SharingAsk.tsx`). Version 1.0 promised that friends never see when someone drinks, so it needs a yes.
+
 **Reactions are six fixed emoji.** Without text there is nothing to moderate. They are named only for the person who
 got them, because two friends of the same person may not know each other.
 
