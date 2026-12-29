@@ -1,4 +1,4 @@
-import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product } from '@/domain/types';
+import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product, type Rating } from '@/domain/types';
 import { EMPTY_SYNC, recordChanges, type SyncState } from '@/sync/changes';
 import { SyncError, type RemoteRecord, type SyncRemote } from '@/sync/remote';
 import { syncOnce, type LocalData } from '@/sync/syncOnce';
@@ -10,6 +10,7 @@ class FakeServer implements SyncRemote {
   rev = 0;
   entries = new Map<string, RemoteRecord<DrinkEntry> & { rev: number }>();
   products = new Map<string, RemoteRecord<Product> & { rev: number }>();
+  ratings = new Map<string, RemoteRecord<Rating> & { rev: number }>();
   preferences: { at: string; value: Preferences } = { at: '1970-01-01T00:00:00.000Z', value: DEFAULT_PREFERENCES };
   offline = false;
   refuses: string | null = null;
@@ -33,6 +34,8 @@ class FakeServer implements SyncRemote {
   }
   pushEntries = async (r: readonly RemoteRecord<DrinkEntry>[]) => this.save(this.entries, r);
   pushProducts = async (r: readonly RemoteRecord<Product>[]) => this.save(this.products, r);
+  pushRatings = async (r: readonly RemoteRecord<Rating>[]) => this.save(this.ratings, r);
+  pullRatings = async (after: number, limit: number) => this.page(this.ratings, after, limit);
   pullEntries = async (after: number, limit: number) => this.page(this.entries, after, limit);
   pullProducts = async (after: number, limit: number) => this.page(this.products, after, limit);
   pushPreferences = async (at: string, value: Preferences) => {
@@ -42,7 +45,7 @@ class FakeServer implements SyncRemote {
 }
 
 class Phone {
-  data: LocalData = { entries: [], customProducts: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC };
+  data: LocalData = { entries: [], customProducts: [], ratings: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC };
   writes = 0;
   constructor(private server: FakeServer) {}
   change(patch: Partial<Omit<LocalData, 'sync'>>, time: string) {
@@ -95,6 +98,18 @@ test('a drink, an own product and settings reach the other phone', async () => {
   expect(b.data.customProducts).toEqual([own('custom-1')]);
   expect(b.data.preferences.theme).toBe('dark');
   expect(a.pending).toBe(0);
+});
+
+test('a rating reaches the other phone, and so does taking it back', async () => {
+  a.change({ ratings: [{ id: 'monster-original-green-500', stars: 4 }] }, '10:00');
+  await a.sync();
+  await b.sync();
+  expect(b.data.ratings).toEqual([{ id: 'monster-original-green-500', stars: 4 }]);
+  b.change({ ratings: [] }, '11:00');
+  await b.sync();
+  await a.sync();
+  expect(a.data.ratings).toEqual([]);
+  expect(a.pending + b.pending).toBe(0);
 });
 
 test('a deletion reaches the other phone', async () => {

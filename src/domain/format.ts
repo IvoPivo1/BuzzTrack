@@ -21,16 +21,26 @@ export function formatVolume(ml: number): string {
   return ml < 1000 ? `${formatNumber(ml)}${NBSP}ml` : `${formatNumber(ml / 1000, 1)}${NBSP}l`;
 }
 
-export function formatMoney(amount: number, currency: Currency = 'SEK'): string {
-  const text = Number.isInteger(Number(amount.toFixed(2))) ? group(amount, 0) : group(amount, 2);
-  switch (currency) {
-    case 'SEK':
-      return `${text}${NBSP}kr`;
-  }
-}
+const amountText = (amount: number) => (Number.isInteger(Number(amount.toFixed(2))) ? group(amount, 0) : group(amount, 2));
 
-/** For sums: öre stop mattering, and stop fitting, from 1 000 kr. */
-export const formatMoneyTotal = (amount: number, currency: Currency = 'SEK') =>
+/** What people write next to a price in their own country. */
+export const CURRENCY_SYMBOL: Record<Currency, string> = {
+  SEK: 'kr', EUR: '€', NOK: 'kr', DKK: 'kr', GBP: '£', MKD: 'den', RSD: 'din', BAM: 'KM',
+};
+export const CURRENCY_NAME: Record<Currency, string> = {
+  SEK: 'Swedish krona', EUR: 'Euro', NOK: 'Norwegian krone', DKK: 'Danish krone', GBP: 'British pound',
+  MKD: 'Macedonian denar', RSD: 'Serbian dinar', BAM: 'Bosnian mark',
+};
+
+export const formatMoney = (amount: number, currency: Currency): string =>
+  currency === 'GBP' ? `£${amountText(amount)}` : `${amountText(amount)}${NBSP}${CURRENCY_SYMBOL[currency]}`;
+
+/** A price that may be in another currency than the rest of the app. Then the code tells which, because three of them are "kr". */
+export const formatPaid = (amount: number, currency: Currency, usual: Currency): string =>
+  currency === usual ? formatMoney(amount, currency) : `${amountText(amount)}${NBSP}${currency}`;
+
+/** For sums: small change stops mattering, and stops fitting, from 1 000. */
+export const formatMoneyTotal = (amount: number, currency: Currency) =>
   formatMoney(amount >= 1000 ? Math.round(amount) : amount, currency);
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${formatNumber(n)} ${n === 1 ? one : many}`;

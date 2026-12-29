@@ -1,6 +1,6 @@
 /**
  * Core domain types. They mirror the tables in Supabase (products, custom_products,
- * drink_entries, user_preferences). `cloud/rows.ts` translates between the two.
+ * drink_entries, product_ratings, user_preferences). `cloud/rows.ts` translates between the two.
  */
 
 export type ProductCategory = 'energy' | 'performance' | 'functional';
@@ -63,7 +63,16 @@ export interface DrinkEntry {
   isSample: boolean;
 }
 
-export type Currency = 'SEK';
+/** The countries the app is sold in. `format.ts` writes the amounts. */
+export const CURRENCIES = ['SEK', 'EUR', 'NOK', 'DKK', 'GBP', 'MKD', 'RSD', 'BAM'] as const;
+export type Currency = (typeof CURRENCIES)[number];
+
+/** Stars for a drink. The id is the product's, so there is one per drink. */
+export interface Rating {
+  id: string;
+  /** 1 to 5. */
+  stars: number;
+}
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
@@ -72,9 +81,22 @@ export interface Preferences {
   /** Small square JPEG as a data URL, so it travels with the other settings. null shows an icon instead. */
   avatar: string | null;
   caffeineReferenceMg: number;
+  /** What new prices are in. Drinks keep the currency they were logged with. */
   currency: Currency;
   theme: ThemePreference;
+  /** null shows the drink that was logged most. */
+  favouriteProductId: string | null;
+  /** HH:mm. Drinks close to it get a sleep warning. null turns that off. */
+  bedtime: string | null;
+  /** Lets friends see which catalogue drinks were logged today. */
+  shareToday: boolean;
+  /** Lets friends see the stars for catalogue drinks. */
+  shareRatings: boolean;
+  /** Given by the developer in the database. The app shows it and never sends it. */
+  badge: Badge | null;
 }
+
+export type Badge = 'owner';
 
 export const DEFAULT_PREFERENCES: Preferences = {
   displayName: '',
@@ -82,6 +104,11 @@ export const DEFAULT_PREFERENCES: Preferences = {
   caffeineReferenceMg: 400,
   currency: 'SEK',
   theme: 'system',
+  favouriteProductId: null,
+  bedtime: '23:00',
+  shareToday: false,
+  shareRatings: false,
+  badge: null,
 };
 
 /** EFSA's 2015 opinion: up to 400 mg a day raises no safety concern for healthy, non-pregnant adults. */

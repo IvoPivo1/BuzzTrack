@@ -13,22 +13,24 @@ const BEFORE_ANY_REAL_CHANGE = new Date(1).toISOString();
  * and running it again adds nothing twice.
  */
 export async function adoptGuestData(guest: Repository, account: Repository, now: string): Promise<void> {
-  const [guestEntries, guestProducts, guestPreferences] = await Promise.all([
-    guest.loadEntries(), guest.loadCustomProducts(), guest.loadPreferences(),
+  const [guestEntries, guestProducts, guestRatings, guestPreferences] = await Promise.all([
+    guest.loadEntries(), guest.loadCustomProducts(), guest.loadRatings(), guest.loadPreferences(),
   ]);
   const drinks = guestEntries.filter((e) => !e.isSample);
   const keys = Object.keys(DEFAULT_PREFERENCES) as (keyof Preferences)[];
   const hasSettings = keys.some((k) => guestPreferences[k] !== DEFAULT_PREFERENCES[k]);
 
-  if (drinks.length > 0 || guestProducts.length > 0 || hasSettings) {
-    const [entries, customProducts, preferences, sync] = await Promise.all([
-      account.loadEntries(), account.loadCustomProducts(), account.loadPreferences(), account.loadSync(),
+  if (drinks.length > 0 || guestProducts.length > 0 || guestRatings.length > 0 || hasSettings) {
+    const [entries, customProducts, ratings, preferences, sync] = await Promise.all([
+      account.loadEntries(), account.loadCustomProducts(), account.loadRatings(), account.loadPreferences(), account.loadSync(),
     ]);
-    const before = { entries, customProducts, preferences };
+    const before = { entries, customProducts, ratings, preferences };
+    const rated = new Set(ratings.map((r) => r.id));
     const known = new Set([...entries, ...customProducts].map((r) => r.id));
     const after = {
       entries: [...entries, ...drinks.filter((e) => !known.has(e.id))],
       customProducts: [...customProducts, ...guestProducts.filter((p) => !known.has(p.id))],
+      ratings: [...ratings, ...guestRatings.filter((r) => !rated.has(r.id))],
       preferences,
     };
     let next = recordChanges(sync, before, after, now);
@@ -41,6 +43,7 @@ export async function adoptGuestData(guest: Repository, account: Repository, now
     }
     await account.saveSync(next);
     await account.saveCustomProducts(after.customProducts);
+    await account.saveRatings(after.ratings);
     await account.saveEntries(after.entries, [...new Set(drinks.map((e) => yearOf(e.localDate)))]);
     if (takeSettings) await account.savePreferences(guestPreferences);
   }

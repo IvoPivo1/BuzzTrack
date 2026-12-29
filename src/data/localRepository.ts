@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { yearOf } from '@/domain/dates';
-import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product } from '@/domain/types';
+import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product, type Rating } from '@/domain/types';
 import { EMPTY_SYNC, type SyncState } from '@/sync/changes';
 
 import type { Repository } from './repository';
@@ -21,6 +21,7 @@ export function createLocalRepository(accountId: string | null): Repository {
   const prefix = accountId === null ? ROOT : `${ROOT}account/${accountId}/`;
   const ENTRIES = `${prefix}entries/`;
   const CUSTOM = `${prefix}custom-products`;
+  const RATINGS = `${prefix}ratings`;
   const PREFERENCES = `${prefix}preferences`;
   const SYNC = `${prefix}sync`;
   const entryKeys = async () => (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(ENTRIES));
@@ -42,11 +43,15 @@ export function createLocalRepository(accountId: string | null): Repository {
       }
     },
 
+    loadRatings: () => readJson<Rating[]>(RATINGS, []),
+    saveRatings: (ratings) => writeJson(RATINGS, ratings),
+
     loadPreferences: async () => ({ ...DEFAULT_PREFERENCES, ...(await readJson<Partial<Preferences>>(PREFERENCES, {})) }),
     savePreferences: (preferences) => writeJson(PREFERENCES, preferences),
-    loadSync: () => readJson<SyncState>(SYNC, EMPTY_SYNC),
+    // A phone updated from version 1.0 has a state without the newer counters.
+    loadSync: async () => ({ ...EMPTY_SYNC, ...(await readJson<Partial<SyncState>>(SYNC, {})) }),
     saveSync: (sync) => writeJson(SYNC, sync),
-    clear: async () => AsyncStorage.multiRemove([...(await entryKeys()), CUSTOM, PREFERENCES, SYNC]),
+    clear: async () => AsyncStorage.multiRemove([...(await entryKeys()), CUSTOM, RATINGS, PREFERENCES, SYNC]),
   };
 }
 

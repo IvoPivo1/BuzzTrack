@@ -39,7 +39,7 @@ export default function MyDrink() {
     scan?: string;
   }>();
   const theme = useTheme();
-  const { customProducts, saveCustomProduct, deleteCustomProduct } = useAppData();
+  const { customProducts, preferences, saveCustomProduct, deleteCustomProduct } = useAppData();
   const { showToast } = useToast();
   const existing = customProducts.find((p) => p.id === params.id);
 
@@ -103,7 +103,10 @@ export default function MyDrink() {
             <Field label="Caffeine" unit="mg" keyboardType="decimal-pad" value={caffeine} onChangeText={setCaffeine} error={errors.caffeine} hint={params.scan ? "Per can. The scanner doesn't read this" : 'Per can'} />
           </View>
         </View>
-        <Field label="Usual price" unit="kr" placeholder="Optional" keyboardType="decimal-pad" value={price} onChangeText={setPrice} error={errors.price} />
+        {preferences.currency === 'SEK' ? (
+          // The product only holds kronor. In another currency the app remembers what was paid last time.
+          <Field label="Usual price" unit="kr" placeholder="Optional" keyboardType="decimal-pad" value={price} onChangeText={setPrice} error={errors.price} />
+        ) : null}
         <View style={{ gap: space.sm }}>
           <Text variant="label">Can colour</Text>
           <View style={styles.colours}>

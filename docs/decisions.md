@@ -134,9 +134,10 @@ picture can be left behind or reached by a guessed address.
 **Friends find each other with a code, not by name or email.** Nobody can be searched for, and a leaked code
 can be replaced. A request always has to be accepted.
 
-**Friends see name, picture and which catalogue cans were found.** Not when, how often, caffeine, money,
-notes or own drinks. This is decided in two database functions, `list_friends` and `friend_collection`, so
-sharing more or less means changing those, `src/domain/privacy.ts` and the text at the end of `FriendsList.tsx`.
+**Friends see name, picture, a favourite someone picked and which catalogue cans were found.** Today's drinks and
+ratings only from people who switched that on, and never the time, caffeine, money, notes or own drinks. This is
+decided in the database functions `list_friends`, `friend_collection`, `friends_today` and `friend_ratings`, so
+sharing more or less means changing those, `src/domain/privacy.ts` and the texts in `src/features/friends`.
 Friends are listed by name, never ranked.
 
 **Blocking someone is silent, and reporting always blocks.** Someone who was blocked gets the same answer as for a
@@ -171,3 +172,24 @@ The repository kept its name too, so the web addresses did not change.
 **The website is a promo page, and the web version lives in `/app` on the same address.** A browser keeps
 drinks and the sign-in per domain, so a subdomain would have signed everyone out. Home Screen
 icons saved before the move still open the top of the site, which sends them on to `/app`.
+
+**There is no leaderboard, and friends never see a total.** Ranking people by cans would reward drinking more.
+
+**Sharing starts with a question, not a switch that is already on.** People with friends are asked once
+(`SharingAsk.tsx`). Version 1.0 promised that friends never see when someone drinks, so it needs a yes.
+
+**Reactions are six fixed emoji.** Without text there is nothing to moderate. They are named only for the person who
+got them, because two friends of the same person may not know each other.
+
+**Money is never converted.** A price keeps the currency it was paid in. Sums only count the chosen currency and say
+how many drinks were left out, as they do for unknown prices. Rates would need a service and change old totals.
+
+**The owner badge is a column the app has no right to write.** Checking a name or email in the app could be faked.
+
+**The sleep note informs and never blocks.** It appears from six hours before the chosen bedtime when the last hours
+add up to 100 mg or more. It gives no medical advice, and the profile can switch it off.
+
+**A month's Wrapped is the yearly one with a shorter period** and fewer slides, worked out from the log.
+
+**The widgets get finished texts from the app** (`src/domain/widget.ts`) and never the log. They also get an empty
+day for midnight, so they start over without the app. iPhone only, until there is an Android release.

@@ -1,4 +1,4 @@
-import type { DrinkEntry, Preferences, Product } from '@/domain/types';
+import type { DrinkEntry, Preferences, Product, Rating } from '@/domain/types';
 import type { SyncState } from '@/sync/changes';
 
 /**
@@ -12,6 +12,8 @@ export interface Repository {
   loadEntries(): Promise<DrinkEntry[]>;
   /** Persists the full log. `changedYears` lets an implementation write only what moved. */
   saveEntries(entries: readonly DrinkEntry[], changedYears: readonly string[]): Promise<void>;
+  loadRatings(): Promise<Rating[]>;
+  saveRatings(ratings: readonly Rating[]): Promise<void>;
   loadPreferences(): Promise<Preferences>;
   savePreferences(preferences: Preferences): Promise<void>;
   loadSync(): Promise<SyncState>;

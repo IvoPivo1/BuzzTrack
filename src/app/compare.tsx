@@ -15,6 +15,7 @@ import { compareYears, loggedYears, monthsOf, type YearSide } from '@/domain/com
 import { dayLabel, longDay, yearOf } from '@/domain/dates';
 import { formatMg, formatMoney, formatMoneyTotal, formatNumber, formatVolume, plural } from '@/domain/format';
 import type { Metric } from '@/domain/stats';
+import type { Currency } from '@/domain/types';
 import { METRIC_OPTIONS, metricFormat, metricTotal } from '@/features/metrics';
 import { goBack } from '@/navigation';
 import { useAppData } from '@/state/AppData';
@@ -25,13 +26,13 @@ import { useTheme } from '@/theme/useTheme';
 const NONE = 'None';
 
 /** Averages from a few days would be guesses, as on the Statistics tab. */
-const ROWS: readonly { label: string; value: (s: YearSide) => string }[] = [
+const ROWS: readonly { label: string; value: (s: YearSide, currency: Currency) => string }[] = [
   { label: 'Drinks', value: (s) => formatNumber(s.totals.drinks) },
   { label: 'A week', value: (s) => (s.days >= 7 ? formatNumber(s.averages.perWeek, 1) : 'Too early') },
   { label: 'Caffeine', value: (s) => formatMg(s.totals.caffeineMg) },
   { label: 'Volume', value: (s) => formatVolume(s.totals.volumeMl) },
-  { label: 'Spent', value: (s) => (s.averages.pricePerDrink === null ? 'No prices' : formatMoneyTotal(s.totals.spend)) },
-  { label: 'Average price', value: (s) => (s.averages.pricePerDrink === null ? 'No prices' : formatMoney(s.averages.pricePerDrink)) },
+  { label: 'Spent', value: (s, currency) => (s.averages.pricePerDrink === null ? 'No prices' : formatMoneyTotal(s.totals.spend, currency)) },
+  { label: 'Average price', value: (s, currency) => (s.averages.pricePerDrink === null ? 'No prices' : formatMoney(s.averages.pricePerDrink, currency)) },
   { label: 'Different drinks', value: (s) => formatNumber(s.differentDrinks) },
   { label: 'Top brand', value: (s) => s.topBrand?.label ?? NONE },
   { label: 'Top drink', value: (s) => s.topProduct?.label ?? NONE },
@@ -39,7 +40,7 @@ const ROWS: readonly { label: string; value: (s: YearSide) => string }[] = [
 
 export default function Compare() {
   const today = useToday();
-  const { entries } = useAppData();
+  const { priced: entries, preferences: { currency } } = useAppData();
   const params = useLocalSearchParams<{ year?: string }>();
   const years = useMemo(() => loggedYears(entries), [entries]);
   const start = params.year && years.includes(params.year) ? params.year : years[0];
@@ -69,7 +70,7 @@ export default function Compare() {
   const chartSide = (s: YearSide) => ({
     name: s.year,
     values: monthsOf(entries, s.year, metric, through).map((b) => b.value),
-    total: metricTotal(s.totals, metric),
+    total: metricTotal(s.totals, metric, currency),
   });
   const late = sides.find((s) => s.startsOn !== null);
 
@@ -95,13 +96,13 @@ export default function Compare() {
           labels={months.map((b) => b.label)}
           titles={months.map((b) => b.title.split(' ')[0])}
           caption={through ? `1 January to ${longDay(through)}, both years` : 'The whole year'}
-          format={metricFormat[metric]}
+          format={metricFormat(metric, currency)}
         />
       </Card>
       <Card style={{ gap: 0, paddingVertical: space.xs }}>
         <Row label="" values={[sides[0].year, sides[1].year]} heading />
         {ROWS.map((row, i) => (
-          <Row key={row.label} label={row.label} values={[row.value(sides[0]), row.value(sides[1])]} last={i === ROWS.length - 1} />
+          <Row key={row.label} label={row.label} values={[row.value(sides[0], currency), row.value(sides[1], currency)]} last={i === ROWS.length - 1} />
         ))}
       </Card>
       <Text variant="small" tone="textMuted">

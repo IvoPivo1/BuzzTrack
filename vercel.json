@@ -10,7 +10,7 @@
     {"source": "/entry/:path*", "destination": "/app/entry/:path*", "permanent": false},
     {"source": "/collected/:path*", "destination": "/app/collected/:path*", "permanent": false},
     {"source": "/wrapped/:path*", "destination": "/app/wrapped/:path*", "permanent": false},
-    {"source": "/:page(collection|history|statistics|account|compare|my-drink|privacy|profile|scan)", "destination": "/app/:page", "permanent": false}
+    {"source": "/:page(collection|history|statistics|account|compare|missing-drink|my-drink|privacy|profile|scan)", "destination": "/app/:page", "permanent": false}
   ],
   "rewrites": [{ "source": "/app/((?!_expo/|assets/).*)", "destination": "/app/index.html" }],
   "headers": [

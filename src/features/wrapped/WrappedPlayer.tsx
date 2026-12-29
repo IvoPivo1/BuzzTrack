@@ -47,7 +47,7 @@ const currentOf = (layers: readonly Layer[]) => layers.filter((l) => l.move !== 
 interface Props {
   wrapped: Wrapped;
   catalogue: readonly Product[];
-  /** Whether there is another year to hold this one against. */
+  /** Whether this is a year with another one to hold it against. */
   comparable: boolean;
 }
 
@@ -181,7 +181,7 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
     setBusy(true);
     try {
       if (how === 'share') {
-        if ((await sharePoster(poster, `My ${wrapped.year} in ${APP_NAME}`)) === 'unavailable') {
+        if ((await sharePoster(poster, `My ${wrapped.name} in ${APP_NAME}`)) === 'unavailable') {
           showToast({ text: "This phone can't share pictures", detail: 'Save the image instead' });
         }
       } else if ((await savePoster(poster)) === 'saved') {
@@ -254,7 +254,7 @@ export function WrappedPlayer({ wrapped, catalogue, comparable }: Props) {
         </View>
         <View pointerEvents="box-none" style={styles.bar}>
           <Text variant="label" color={ink} style={{ flex: 1 }}>
-            {wrapped.isSample ? `Sample ${wrapped.year}` : `${wrapped.year} Wrapped`}
+            {wrapped.isSample ? `Sample ${wrapped.name}` : `${wrapped.name} Wrapped`}
           </Text>
           {plays && !last ? (
             <IconButton icon={paused ? 'play' : 'pause'} label={paused ? 'Play' : 'Pause'} background="transparent" color={ink} onPress={() => setPaused(!paused)} />

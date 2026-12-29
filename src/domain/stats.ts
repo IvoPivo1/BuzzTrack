@@ -2,7 +2,7 @@ import {
   addDays, addMonths, daysInclusive, endOfMonth, monthLabel, MONTHS, monthOf, rangeLabel, sameDayInYear, startOfMonth,
   startOfWeek, WEEKDAYS, weekdayIndex, yearOf,
 } from './dates';
-import type { DrinkEntry, ProductSnapshot } from './types';
+import type { Currency, DrinkEntry, ProductSnapshot } from './types';
 
 export type RangeKey = 'week' | 'month' | 'sixMonths' | 'year' | 'all';
 export type Metric = 'drinks' | 'caffeine' | 'spend';
@@ -58,6 +58,15 @@ export function totals(entries: readonly DrinkEntry[]): Totals {
     else minor += toMinor(e.price);
   }
   return { drinks: entries.length, caffeineMg, volumeMl, spend: minor / 100, unknownCaffeine, unknownPrice };
+}
+
+/**
+ * Entries for adding up money. Amounts in another currency can't be added without a rate, so those
+ * count as unknown and the screens say how many were left out.
+ */
+export function inCurrency(entries: readonly DrinkEntry[], currency: Currency): readonly DrinkEntry[] {
+  const foreign = (e: DrinkEntry) => e.price !== null && e.currency !== currency;
+  return entries.some(foreign) ? entries.map((e) => (foreign(e) ? { ...e, price: null } : e)) : entries;
 }
 
 export function inRange(entries: readonly DrinkEntry[], range: DateRange): DrinkEntry[] {

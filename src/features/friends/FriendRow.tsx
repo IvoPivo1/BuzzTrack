@@ -5,12 +5,13 @@ import { Icon } from '@/components/ui/Icon';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { friendName, type Friend } from '@/domain/friends';
+import { NameBadge } from '@/features/profile/NameBadge';
 import { Avatar } from '@/features/profile/Avatar';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface Props {
-  friend: Pick<Friend, 'name' | 'avatar'>;
+  friend: Pick<Friend, 'name' | 'avatar'> & Partial<Pick<Friend, 'badge'>>;
   detail: string;
   /** Opens the friend. Left out while there is nothing to open. */
   onPress?: () => void;
@@ -26,9 +27,12 @@ export function FriendRow({ friend, detail, onPress, children }: Props) {
     <View style={styles.row}>
       <Avatar uri={friend.avatar} size={48} background={theme.sunken} color={theme.textMuted} />
       <View style={{ flex: 1 }}>
-        <Text variant="strong" numberOfLines={1}>
-          {name}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Text variant="strong" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {name}
+          </Text>
+          {friend.badge ? <NameBadge badge={friend.badge} /> : null}
+        </View>
         <Text variant="small" tone="textMuted">
           {detail}
         </Text>

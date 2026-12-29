@@ -11,7 +11,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 
 **Short description, Google Play** (80): Log energy drinks, follow your caffeine and spending, and collect every can.
 
-**Keywords, App Store** (100): caffeine,log,can,collection,scanner,wrapped,diary,habit,spending,statistics,intake
+**Keywords, App Store** (100): caffeine,log,can,collection,scanner,wrapped,diary,habit,widget,ratings,statistics,friends
 
 **Description** (4000):
 
@@ -23,14 +23,17 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 > SEE WHERE YOU STAND
 > Today's caffeine fills a can on the Home screen, next to a level you choose yourself. Charts show your drinks, caffeine and spending by week, month and year.
 >
+> ON YOUR LOCK SCREEN
+> Widgets for the Home Screen and Lock Screen show today's drinks and caffeine, and one opens the scanner.
+>
 > FILL THE ALBUM
 > More than 300 drinks are waiting in your collection, and every one you try for the first time takes its place. Achievements reward variety, never drinking more.
 >
 > COMPARE WITH FRIENDS
-> Add friends with a code and see which cans they have found that you haven't. They never see when, how often or how much you drink.
+> Add friends with a code and see which cans they have found that you haven't. If you like, share what you had today and your star ratings, and react with an emoji. Both are off until you switch them on.
 >
 > YOUR YEAR, WRAPPED
-> A yearly recap with your top brand, favourite drink, busiest month and more. Share it as a picture if you like.
+> A recap of every month and year with your top brand, favourite drink, busiest month and more. Share it as a picture if you like.
 >
 > YOURS
 > No ads and no tracking. Use it without an account, or create one to keep your log on several phones. Export or delete everything whenever you want.
@@ -40,6 +43,17 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 > Buzzotek is not medical advice. Caffeine values can differ between countries, so check the can. Energy drinks are not suitable for children or during pregnancy, and people sensitive to caffeine should be careful.
 >
 > Buzzotek is independent and not affiliated with any drink brand. Brand names only identify products.
+
+**What's New, version 1.1** (4000):
+
+> - Widgets for your Home Screen and Lock Screen
+> - See what friends had today and react, if they share it
+> - Rate drinks with stars and see what friends think
+> - A small Wrapped for every month
+> - Prices in eight currencies
+> - Your favourite drink on your profile
+> - A note when you log caffeine close to bedtime
+> - Missing a drink? Tell us in the app
 
 **Category**: Food & Drink (second choice on the App Store: Lifestyle). Not Medical or Health & Fitness, because the app gives no health advice.
 
@@ -61,11 +75,12 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 | --- | --- | --- | --- | --- |
 | Email address | Contact Info | Personal info | Account | Yes |
 | Name, optional | Contact Info | Personal info | App functionality | Yes |
-| Drinks, notes, caffeine, prices | User Content, Other | App activity, other user-generated content | App functionality | Yes |
+| Drinks, notes, caffeine, prices, ratings | User Content, Other | App activity, other user-generated content | App functionality | Yes |
 | Profile picture, optional | Photos or Videos | Photos | App functionality | Yes |
 | Photo for the scanner | Photos or Videos | Photos, processed for a moment, shared with a service provider | App functionality | No |
 | Account id and friend code | Identifiers, User ID | Personal info, user IDs | App functionality | Yes |
 | Friends, requests and blocked people, optional | Contacts (it includes a social graph) | Contacts | App functionality | Yes |
+| Reactions, and tips about missing drinks | User Content, Other | App activity, other user-generated content | App functionality | Yes |
 | What the scanner recognised and what was logged | User Content, Other | App activity, other user-generated content | App functionality | Yes |
 
 ## Age
@@ -75,13 +90,15 @@ Tracking: no. Data sold or used for advertising: no. Sent encrypted: yes. People
 
 | App Store question | Answer |
 | --- | --- |
-| User-generated content | Yes. Friends see each other's name and picture |
-| Social media, messaging and chat, shared location, advertising, unrestricted web access | No |
+| User-generated content | Yes. Friends see each other's name and picture, and can choose to share ratings and today's drinks. Reactions are six fixed emoji, there is no text |
+| Social media | No. Apple means a feed that spreads content to many people. Here only accepted friends see each other's drinks |
+| Messaging and chat, advertising, unrestricted web access | No |
+| Shared location, dating and relationships (new, every app must answer by 12 January 2027) | No |
 | Parental controls, age assurance | No |
 | Health or wellness topics | Yes. The app counts caffeine |
 | Medical or treatment information | No |
 | Alcohol, tobacco or drug use or references | None. Energy drinks are ordinary groceries |
-| Contests, gambling, loot boxes | None. Friends are listed by name and not ranked |
+| Contests, gambling, loot boxes | None. Friends are listed by name and not ranked. Nobody sees a friend's totals |
 | Everything else | None |
 
 ## Names and pictures from other people

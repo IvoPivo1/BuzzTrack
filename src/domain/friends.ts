@@ -1,3 +1,5 @@
+import type { Badge } from './types';
+
 export interface Friend {
   id: string;
   /** `incoming` waits for the user's answer, `outgoing` for the other person's. */
@@ -6,6 +8,43 @@ export interface Friend {
   avatar: string | null;
   /** Catalogue drinks found. null until they are friends. */
   found: number | null;
+  badge: Badge | null;
+  /** The catalogue drink they picked as their favourite. */
+  favouriteId: string | null;
+}
+
+/** The words are what the database stores. None of them praises drinking more. */
+export const REACTIONS = { yum: '😋', love: '❤️', laugh: '😂', wow: '😮', eyes: '👀', sleepy: '😴' } as const;
+export type ReactionKey = keyof typeof REACTIONS;
+export const REACTION_KEYS = Object.keys(REACTIONS) as ReactionKey[];
+
+export interface Reaction {
+  emoji: ReactionKey;
+  /** null for someone else's reaction to a friend's drink. Those are only counted. */
+  by: string | null;
+}
+
+/** A catalogue drink someone had today. */
+export interface SharedDrink {
+  ownerId: string;
+  entryId: string;
+  productId: string;
+  reactions: readonly Reaction[];
+}
+
+/** How many of each reaction, in a fixed order. */
+export const countReactions = (reactions: readonly Reaction[]) =>
+  REACTION_KEYS.map((emoji) => ({ emoji, count: reactions.filter((r) => r.emoji === emoji).length })).filter((r) => r.count > 0);
+
+/** The same reactions after `me` picked another one, or none. */
+export const withReaction = (reactions: readonly Reaction[], me: string, emoji: ReactionKey | null): Reaction[] => [
+  ...reactions.filter((r) => r.by !== me), ...(emoji ? [{ emoji, by: me }] : []),
+];
+
+export interface FriendRating {
+  id: string;
+  name: string;
+  stars: number;
 }
 
 export type AddFriendResult = 'requested' | 'waiting' | 'accepted' | 'already' | 'self' | 'unknown' | 'full' | 'blocked';

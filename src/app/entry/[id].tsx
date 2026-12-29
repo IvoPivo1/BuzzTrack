@@ -11,6 +11,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { dayLabel } from '@/domain/dates';
 import type { DrinkEntry } from '@/domain/types';
 import { DrinkBanner } from '@/features/DrinkBanner';
+import { RatingSection } from '@/features/RatingSection';
 import { goBack } from '@/navigation';
 import { useAppData } from '@/state/AppData';
 import { useToast } from '@/state/Toast';
@@ -35,7 +36,7 @@ export default function EditEntry() {
 
 function EditForm({ entry }: { entry: DrinkEntry }) {
   const today = useToday();
-  const { updateEntry, deleteEntry, restoreEntry } = useAppData();
+  const { preferences, updateEntry, deleteEntry, restoreEntry } = useAppData();
   const { showToast } = useToast();
   const [asking, setAsking] = useState(false);
   const form = useDrinkForm(entry, entry);
@@ -68,7 +69,8 @@ function EditForm({ entry }: { entry: DrinkEntry }) {
           onPress={() => router.push({ pathname: '/log', params: { replace: entry.id } })}
         />
       </View>
-      <DrinkFields form={form} today={today} />
+      {entry.productId !== null && !entry.isSample ? <RatingSection productId={entry.productId} /> : null}
+      <DrinkFields form={form} today={today} currency={entry.price === null ? preferences.currency : entry.currency} />
       <Button label="Delete drink" kind="danger" icon="trash-outline" onPress={() => setAsking(true)} />
       <ConfirmDialog
         visible={asking}

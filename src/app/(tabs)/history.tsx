@@ -13,7 +13,7 @@ import { ScreenTitle, TAB_BAR_SPACE } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { dayLabel, monthLabel, monthOf } from '@/domain/dates';
 import { formatMg, formatMoneyTotal, plural } from '@/domain/format';
-import { totals } from '@/domain/stats';
+import { inCurrency, totals } from '@/domain/stats';
 import type { DrinkEntry } from '@/domain/types';
 import { activeFilterCount, applyFilter, groupByDay, NO_FILTER } from '@/features/history/filter';
 import { FilterSheet } from '@/features/history/FilterSheet';
@@ -28,7 +28,7 @@ export default function History() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { entries } = useAppData();
+  const { entries, preferences: { currency } } = useAppData();
   const [month, setMonth] = useState(() => monthOf(today));
   const [day, setDay] = useState<string | null>(null);
   const [filter, setFilter] = useState(NO_FILTER);
@@ -44,7 +44,7 @@ export default function History() {
   const pickedDay = byMonth ? day : null;
   const shown = useMemo(() => (pickedDay ? matching.filter((e) => e.localDate === pickedDay) : matching), [matching, pickedDay]);
   const sections = useMemo(() => groupByDay(shown), [shown]);
-  const sum = totals(shown);
+  const sum = totals(inCurrency(shown, currency));
   const filters = activeFilterCount(filter);
 
   const periodLabel = (() => {
@@ -93,7 +93,7 @@ export default function History() {
               <View style={{ flex: 1 }}>
                 <Text variant="heading">{periodLabel}</Text>
                 <Text variant="small" tone="textMuted">
-                  {plural(sum.drinks, 'drink')}, {formatMg(sum.caffeineMg)}, {formatMoneyTotal(sum.spend)}
+                  {plural(sum.drinks, 'drink')}, {formatMg(sum.caffeineMg)}, {formatMoneyTotal(sum.spend, currency)}
                 </Text>
               </View>
               {pickedDay ? <Chip label="Whole month" selected={false} onPress={() => setDay(null)} /> : null}
@@ -107,7 +107,7 @@ export default function History() {
             </Text>
           )
         }
-        renderItem={({ item }) => <EntryRow entry={item} onPress={openEntry} />}
+        renderItem={({ item }) => <EntryRow entry={item} currency={currency} onPress={openEntry} />}
         ItemSeparatorComponent={() => <View style={{ height: space.sm }} />}
         ListEmptyComponent={
           entries.length > 0 && filters > 0 ? (
