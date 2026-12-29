@@ -10,6 +10,7 @@ import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
 import { space } from '@/theme/tokens';
 
+import { SharingAsk } from './SharingAsk';
 import { SharedDrinkRow } from './SharedDrinkRow';
 import { useFriendsToday } from './useFriendsToday';
 
@@ -46,27 +47,31 @@ export function FriendsToday({ today, friendId, whole }: Props) {
     const product = byId.get(d.productId);
     return product ? d.reactions.flatMap((r) => (r.by && names.has(r.by) ? [{ key: `${d.entryId}/${r.by}`, text: `${names.get(r.by)} ${REACTIONS[r.emoji]} your ${product.name}` }] : [])) : [];
   });
-  if (rows.length === 0 && reactions.length === 0) return null;
+  const ask = friends.length > 0 && !friendId ? <SharingAsk accountId={me} /> : null;
+  if (rows.length === 0 && reactions.length === 0) return ask;
 
   return (
-    <Section
-      title={friendId ? 'Today' : 'Friends today'}
-      action={whole ? undefined : { label: rows.length > shown.length ? `See all ${rows.length}` : 'Friends', onPress: () => router.push('/friends') }}>
-      <View style={{ gap: space.sm }}>
-        {reactions.length > 0 ? (
-          <Card style={{ gap: space.xs }}>
-            {reactions.map((r) => (
-              <Text key={r.key}>{r.text}</Text>
-            ))}
-          </Card>
-        ) : null}
-        {shown.map(({ drink, product, name }) => (
-          <SharedDrinkRow
-            key={`${drink.ownerId}/${drink.entryId}`} drink={drink} product={product} name={name} me={me}
-            onReact={(emoji) => void react(drink, emoji)}
-          />
-        ))}
-      </View>
-    </Section>
+    <>
+      {ask}
+      <Section
+        title={friendId ? 'Today' : 'Friends today'}
+        action={whole ? undefined : { label: rows.length > shown.length ? `See all ${rows.length}` : 'Friends', onPress: () => router.push('/friends') }}>
+        <View style={{ gap: space.sm }}>
+          {reactions.length > 0 ? (
+            <Card style={{ gap: space.xs }}>
+              {reactions.map((r) => (
+                <Text key={r.key}>{r.text}</Text>
+              ))}
+            </Card>
+          ) : null}
+          {shown.map(({ drink, product, name }) => (
+            <SharedDrinkRow
+              key={`${drink.ownerId}/${drink.entryId}`} drink={drink} product={product} name={name} me={me}
+              onReact={(emoji) => void react(drink, emoji)}
+            />
+          ))}
+        </View>
+      </Section>
+    </>
   );
 }
