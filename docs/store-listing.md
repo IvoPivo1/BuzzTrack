@@ -24,7 +24,7 @@ Pictures are made from the app with example drinks. Take new ones when screens c
 > Today's caffeine fills a can on the Home screen, next to a level you choose yourself. Charts show your drinks, caffeine and spending by week, month and year.
 >
 > FILL THE ALBUM
-> More than 180 drinks are waiting in your collection, and every one you try for the first time takes its place. Achievements reward variety, never drinking more.
+> More than 300 drinks are waiting in your collection, and every one you try for the first time takes its place. Achievements reward variety, never drinking more.
 >
 > COMPARE WITH FRIENDS
 > Add friends with a code and see which cans they have found that you haven't. They never see when, how often or how much you drink.
