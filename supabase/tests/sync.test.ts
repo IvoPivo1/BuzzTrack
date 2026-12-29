@@ -65,7 +65,8 @@ describe('against a real Supabase', () => {
     const [one, two, stranger] = await Promise.all([phone(emails[0]), phone(emails[0]), phone(emails[1])]);
     const drink = entry('2026-12-31', { id: 'x', localTime: '23:59', consumedAt: '2026-12-31T22:59:00.000Z', caffeineMg: 181.5 });
     const homemade = entry('2026-06-01', { id: 'y', productId: own.id, price: null, caffeineMg: null });
-    one.change({ entries: [drink, homemade], customProducts: [own], preferences: { ...DEFAULT_PREFERENCES, displayName: 'Ada', theme: 'dark' } });
+    one.change({ entries: [drink, homemade], customProducts: [own], ratings: [{ id: own.id, stars: 4 }],
+      preferences: { ...DEFAULT_PREFERENCES, displayName: 'Ada', theme: 'dark', currency: 'EUR', bedtime: null, shareToday: true } });
     expect(await one.sync()).toEqual({ refused: 0 });
     expect(one.data.sync.pending).toEqual({});
     // What comes back is exactly what was sent.
@@ -74,7 +75,8 @@ describe('against a real Supabase', () => {
     await two.sync();
     expect(two.data.entries).toEqual(expect.arrayContaining([drink, homemade]));
     expect(two.data.customProducts).toEqual([own]);
-    expect(two.data.preferences).toMatchObject({ displayName: 'Ada', theme: 'dark' });
+    expect(two.data.preferences).toMatchObject({ displayName: 'Ada', theme: 'dark', currency: 'EUR', bedtime: null, shareToday: true });
+    expect(two.data.ratings).toEqual([{ id: own.id, stars: 4 }]);
 
     // A deletion and an edit in one batch.
     two.change({ entries: two.data.entries.filter((e) => e.id !== 'x').map((e) => ({ ...e, note: 'edited' })) });

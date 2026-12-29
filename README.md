@@ -107,6 +107,31 @@ delete from private.reports where id = <id>;
 To keep someone out, ban the user under Authentication > Users. Words that hide a name are in
 `private.blocked_words` and can be changed without a new version of the app.
 
+## Missing drinks
+
+Tips from "My drink is missing" land in a table. Look at what is asked for most:
+
+```sql
+select brand, name, count(*), string_agg(nullif(details, ''), ' / ') from private.missing_drinks
+group by brand, name order by count(*) desc;
+-- Added or not wanted.
+delete from private.missing_drinks where brand = '<brand>' and name = '<name>';
+```
+
+## Owner badge
+
+The badge beside a name belongs to an account and can only be given here:
+
+```sql
+update public.users set badge = 'owner', edited_at = now() where id = '<user id from Authentication > Users>';
+```
+
+## Widgets
+
+`src/features/widgets` holds the iPhone widgets. They need a real build: Expo Go has none, and the app skips them
+there. A widget appears after the app has been opened once. The first build with them asks to create
+an app group and a second app id, `com.buzzotek.app.widgets`. Answer yes to both.
+
 ## Where things are
 
 ```
@@ -127,10 +152,9 @@ Design and architecture choices are explained in [docs/decisions.md](docs/decisi
 
 ## Status
 
-Phase 6 of 6. The app is complete and set up for store builds. Before a public release: an own email
-service, tests on real iPhones and Android phones, and the caffeine check below.
+Version 1.0 is on the App Store. Version 1.1 needs the newest migration in the database before anyone gets it.
 
 Buzzotek is not affiliated with any drink brand. Brand names are used only to
 identify products, and the can pictures are our own illustrations. Caffeine values
 come from the sources named in `src/data/catalogue.ts` and need a check against the
-manufacturers' labels before a public release.
+manufacturers' labels.

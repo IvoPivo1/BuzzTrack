@@ -89,7 +89,7 @@ export function TodayHero({ today, referenceMg, currency, name, badge, avatar }:
           <Figure value={formatVolume(today.volumeMl)} label="volume" />
           <Figure
             value={formatMoney(today.spend, currency)}
-            label={today.unknownPrice > 0 ? `spent, ${today.unknownPrice} unpriced` : 'spent'}
+            label={today.unknownPrice > 0 ? `spent, ${today.unknownPrice} not counted` : 'spent'}
           />
         </View>
       </View>
