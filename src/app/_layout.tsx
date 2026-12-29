@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ToastHost } from '@/components/ui/ToastHost';
 import { DiscoveryHost } from '@/features/collection/DiscoveryHost';
 import { ReminderLinks } from '@/features/reminders/ReminderLinks';
+import { WidgetSync } from '@/features/widgets/WidgetSync';
 import { AccountProvider } from '@/state/Account';
 import { AppDataProvider, useAppData } from '@/state/AppData';
 import { DiscoveryProvider, useDiscovery } from '@/state/Discovery';
@@ -92,10 +93,12 @@ function App() {
           <Stack.Screen name="log/[productId]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="collected/[key]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="missing-drink" options={{ presentation: 'modal' }} />
           <Stack.Screen name="my-drink" options={{ presentation: 'modal' }} />
         </Stack>
       </View>
       <ReminderLinks />
+      <WidgetSync />
       <DiscoveryHost />
       <ToastHost />
     </View>

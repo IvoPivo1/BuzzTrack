@@ -4,8 +4,8 @@ import type { CataloguePage } from '@/data/catalogueCache';
 import { SyncError, type SyncRemote } from '@/sync/remote';
 
 import {
-  catalogueProductFrom, customProductFrom, customProductToRow, entryFrom, entryToRow, preferencesFrom,
-  type CustomProductRow, type EntryRow, type PreferencesRow, type ProductRow,
+  catalogueProductFrom, customProductFrom, customProductToRow, entryFrom, entryToRow, preferencesFrom, preferencesToRow,
+  ratingFrom, ratingToRow, type CustomProductRow, type EntryRow, type PreferencesRow, type ProductRow, type RatingRow,
 } from './rows';
 
 function toSyncError({ code, message }: Pick<PostgrestError, 'code' | 'message'>, status: number): SyncError {
@@ -48,29 +48,27 @@ export const pullCatalogue =
 export function createSupabaseRemote(client: SupabaseClient, userId: string): SyncRemote {
   const pull = <R>(table: string, afterRev: number, limit: number) =>
     read<R[]>(client.from(table).select('*').eq('user_id', userId).gt('rev', afterRev).order('rev').limit(limit));
-  const push = async (table: string, rows: object[]) => {
-    await read(client.from(table).upsert(rows, { onConflict: 'user_id,id' }));
+  const push = async (table: string, rows: object[], id = 'id') => {
+    await read(client.from(table).upsert(rows, { onConflict: `user_id,${id}` }));
   };
 
   return {
     pushEntries: (records) => push('drink_entries', records.map((r) => entryToRow(userId, r))),
     pushProducts: (records) => push('custom_products', records.map((r) => customProductToRow(userId, r))),
+    pushRatings: (records) => push('product_ratings', records.map((r) => ratingToRow(userId, r)), 'product_id'),
     async pushPreferences(at, value) {
       await read(client.from('users').update({ display_name: value.displayName, avatar: value.avatar, edited_at: at }).eq('id', userId));
-      await read(
-        client
-          .from('user_preferences')
-          .update({ caffeine_reference_mg: value.caffeineReferenceMg, currency: value.currency, theme: value.theme, edited_at: at })
-          .eq('user_id', userId),
-      );
+      await read(client.from('user_preferences').update(preferencesToRow(at, value)).eq('user_id', userId));
     },
     pullEntries: async (afterRev, limit) =>
       pageOf(await pull<EntryRow>('drink_entries', afterRev, limit), afterRev, limit, entryFrom),
     pullProducts: async (afterRev, limit) =>
       pageOf(await pull<CustomProductRow>('custom_products', afterRev, limit), afterRev, limit, customProductFrom),
+    pullRatings: async (afterRev, limit) =>
+      pageOf(await pull<RatingRow>('product_ratings', afterRev, limit), afterRev, limit, ratingFrom),
     async pullPreferences() {
       const row = await read<PreferencesRow | null>(
-        client.from('user_preferences').select('*, users(display_name, avatar)').eq('user_id', userId).maybeSingle(),
+        client.from('user_preferences').select('*, users(display_name, avatar, badge)').eq('user_id', userId).maybeSingle(),
       );
       // Every account has this row from the moment it exists.
       if (!row) throw new SyncError('signed-out', 'account not found');

@@ -9,12 +9,16 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Screen } from '@/components/ui/Screen';
+import { Section } from '@/components/ui/Section';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { summariseCollection } from '@/domain/collection';
 import { plural } from '@/domain/format';
 import { friendName } from '@/domain/friends';
 import type { Product } from '@/domain/types';
+import { DrinkBanner } from '@/features/DrinkBanner';
+import { FriendsToday } from '@/features/friends/FriendsToday';
+import { NameBadge } from '@/features/profile/NameBadge';
 import { FriendCan } from '@/features/friends/FriendCan';
 import { ReportButton } from '@/features/friends/ReportButton';
 import { PROBLEM_TEXT, useOnline } from '@/features/friends/useOnline';
@@ -22,6 +26,7 @@ import { Avatar } from '@/features/profile/Avatar';
 import { goBack } from '@/navigation';
 import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
+import { useToday } from '@/state/useToday';
 import { useToast } from '@/state/Toast';
 import { brand, onBrand, radius, space } from '@/theme/tokens';
 
@@ -51,6 +56,7 @@ function FriendCans({ id }: { id: string }) {
     return { friend: friends.find((f) => f.id === id && f.state === 'friend') ?? null, productIds };
   }, [id]);
   const { data, problem, reload } = useOnline(load);
+  const today = useToday();
   const [view, setView] = useState<'all' | 'new'>('all');
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,21 +98,32 @@ function FriendCans({ id }: { id: string }) {
   };
   const columns = width >= 560 ? 4 : width >= 340 ? 3 : 2;
   const shown = cans[view];
+  const favourite = catalogue.find((p) => p.id === data.friend?.favouriteId);
 
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg, backgroundColor: brand.orange, borderRadius: radius.card, padding: space.xl }}>
         <Avatar uri={data.friend.avatar} size={72} background={onBrand} color={brand.orange} />
         <View style={{ flex: 1, gap: space.sm }}>
-          <Text variant="heading" color={onBrand} accessibilityRole="header" numberOfLines={2}>
-            {name}
-          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
+            <Text variant="heading" color={onBrand} accessibilityRole="header" numberOfLines={2} style={{ flexShrink: 1 }}>
+              {name}
+            </Text>
+            {data.friend.badge ? <NameBadge badge={data.friend.badge} background={brand.lime} /> : null}
+          </View>
           <Text variant="label" color={onBrand}>
             {cans.all.length} of {plural(cans.total, 'can')} found
           </Text>
           <ProgressBar value={cans.total > 0 ? cans.all.length / cans.total : 0} color={onBrand} track="rgba(21,21,31,0.2)" />
         </View>
       </View>
+
+      {favourite ? (
+        <Section title="Favourite drink">
+          <DrinkBanner product={favourite} />
+        </Section>
+      ) : null}
+      <FriendsToday today={today} friendId={id} whole />
 
       {cans.all.length === 0 ? (
         <EmptyState title="No cans yet" message={`What ${name} finds shows up here.`} />

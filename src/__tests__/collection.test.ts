@@ -1,6 +1,6 @@
 import { CATALOGUE } from '@/data/catalogue';
 import { achievementProgress, ACHIEVEMENTS } from '@/domain/achievements';
-import { collectionStats, completionPercent, summariseCollection } from '@/domain/collection';
+import { favouriteOf, collectionStats, completionPercent, summariseCollection } from '@/domain/collection';
 import { discoveryOf } from '@/domain/discovery';
 import { flavourFamilies, snapshotOf } from '@/domain/products';
 import type { DrinkEntry, Product } from '@/domain/types';
@@ -110,4 +110,12 @@ describe('the album', () => {
     expect(flavourFamilies('Kiwi and lime, sugar free')).toEqual(['Citrus', 'Tropical']);
     expect(flavourFamilies('')).toEqual(['Other']);
   });
+});
+
+test('the favourite is the picked drink, or the one had most', () => {
+  const log = [entry('2026-12-03'), entry('2026-12-02'), entry('2026-12-01', { productId: 'nocco-caribbean-330' })];
+  expect(favouriteOf(log, CATALOGUE, null)).toMatchObject({ product: { name: 'Original Green' }, picked: false, count: 2 });
+  expect(favouriteOf(log, CATALOGUE, 'nocco-caribbean-330')).toMatchObject({ product: { name: 'Caribbean' }, picked: true, count: 1 });
+  expect(favouriteOf(log, CATALOGUE, 'gone')?.picked).toBe(false);
+  expect(favouriteOf([log[0]], CATALOGUE, null)).toBeNull();
 });

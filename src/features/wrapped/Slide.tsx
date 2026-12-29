@@ -10,7 +10,7 @@ import type { CanArt, Product } from '@/domain/types';
 import type { SlideId, Wrapped } from '@/domain/wrapped';
 import { brand, radius, space } from '@/theme/tokens';
 
-import { DayDots, Vessels, ZigZag } from './art';
+import { DayDots, MonthDots, Vessels, ZigZag } from './art';
 import { Drop, Grow, useCountUp } from './motion';
 import { spokenOf, textOf } from './text';
 import { colorsOf, displaySize, PURPLE } from './theme';
@@ -99,7 +99,7 @@ function figureOf(id: SlideId, w: Wrapped): { value: number; format: (n: number)
     case 'volume':
       return { value: w.totals.volumeMl, format: formatVolume };
     case 'money':
-      return { value: w.totals.spend, format: (n) => formatMoneyTotal(Number.isInteger(w.totals.spend) ? Math.round(n) : n) };
+      return { value: w.totals.spend, format: (n) => formatMoneyTotal(Number.isInteger(w.totals.spend) ? Math.round(n) : n, w.currency) };
     default:
       return null;
   }
@@ -109,8 +109,9 @@ function Headline({ id, wrapped, text, width, ink }: { id: SlideId; wrapped: Wra
   const figure = figureOf(id, wrapped);
   if (figure) return <Counter {...figure} final={text} width={width} ink={ink} />;
   if (id === 'intro') {
-    // One size for all three words, set by the longest.
-    const size = displaySize('Wrapped', width, 76);
+    // One size for all three words, set by the longest. "September" is longer than "Wrapped".
+    const longest = text.split(' ').reduce((a, b) => (b.length > a.length ? b : a));
+    const size = displaySize(longest, width, 76);
     return text.split(' ').map((word) => (
       <Text key={word} color={ink} maxFontSizeMultiplier={1} numberOfLines={1} style={size}>
         {word}
@@ -146,6 +147,7 @@ function Art({ id, wrapped: w, catalogue, box, ink }: { id: Props['id']; wrapped
       return <Wall cans={w.cans.filter((_, i) => i % per === 0).map((c) => c.art)} box={box} />;
     }
     case 'caffeine':
+      if (w.kind === 'month') return <MonthDots dots={w.dots} width={box.w} height={box.h} ink={ink} />;
       return <DayDots dots={w.dots} width={box.w} height={box.h} ink={ink} />;
     case 'volume':
       return <Vessels ml={w.totals.volumeMl} width={box.w} height={box.h} ink={ink} liquid={PURPLE} />;
@@ -217,15 +219,15 @@ function Receipt({ w, box }: { w: Wrapped; box: Box }) {
       <Drop delay={150} from={-box.h}>
         <View style={{ width, backgroundColor: '#FFFFFF', paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.md }}>
           <Text variant="heading" color={brand.night} style={{ marginBottom: space.sm }}>
-            Energy drinks, {w.year}
+            Energy drinks, {w.name}
           </Text>
           {shown.map((b) => (
-            <Line key={b.key} label={`${formatNumber(b.count)} × ${b.label}`} value={formatMoneyTotal(b.spend)} />
+            <Line key={b.key} label={`${formatNumber(b.count)} × ${b.label}`} value={formatMoneyTotal(b.spend, w.currency)} />
           ))}
-          {rest > 0 ? <Line label="Other brands" value={formatMoneyTotal(rest)} /> : null}
+          {rest > 0 ? <Line label="Other brands" value={formatMoneyTotal(rest, w.currency)} /> : null}
           <View style={{ borderTopWidth: 2, borderColor: brand.night, borderStyle: 'dashed', marginTop: space.sm, paddingTop: space.sm }}>
-            <Line label="Total" value={formatMoneyTotal(w.totals.spend)} strong />
-            <Line label="Average" value={formatMoney(w.pricePerDrink ?? 0)} />
+            <Line label="Total" value={formatMoneyTotal(w.totals.spend, w.currency)} strong />
+            <Line label="Average" value={formatMoney(w.pricePerDrink ?? 0, w.currency)} />
           </View>
         </View>
         <ZigZag width={width} color="#FFFFFF" />

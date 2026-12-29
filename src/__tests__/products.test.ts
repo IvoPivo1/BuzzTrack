@@ -58,7 +58,7 @@ test('drinks added later are listed with their brand', () => {
 
 test('entries keep their own values when the catalogue changes', () => {
   const product = { ...byId('monster-mango-loco-500') };
-  const logged = createEntry(product, defaultDraft(product, new Date(2026, 11, 24, 23, 50)));
+  const logged = createEntry(product, defaultDraft(product, 'SEK', [], new Date(2026, 11, 24, 23, 50)), 'SEK');
   product.caffeineMg = 999;
   product.name = 'Renamed';
   expect(logged).toMatchObject({ localDate: '2026-12-24', localTime: '23:50', caffeineMg: 160, product: { name: 'Mango Loco' } });
@@ -114,7 +114,7 @@ test('the drink form explains what is wrong and accepts Swedish decimals', () =>
 test('formatting', () => {
   expect(parseAmount('  ')).toBeNull();
   expect(parseAmount('1.2.3')).toBeUndefined();
-  expect(formatMoney(1234.5)).toBe('1\u00a0234.50\u00a0kr');
+  expect(formatMoney(1234.5, 'SEK')).toBe('1\u00a0234.50\u00a0kr');
   expect(formatVolume(1330)).toBe('1.3\u00a0l');
   expect(codeFor('mango loco')).toBe('ML');
   expect(codeFor('')).toBe('?');

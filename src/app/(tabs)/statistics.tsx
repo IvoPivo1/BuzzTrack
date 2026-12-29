@@ -50,7 +50,7 @@ const isRange = (value: unknown): value is RangeKey => RANGES.some((r) => r.valu
 export default function Statistics() {
   const params = useLocalSearchParams<{ range?: string }>();
   const today = useToday();
-  const { entries } = useAppData();
+  const { entries: all, priced: entries, preferences: { currency } } = useAppData();
   const [metric, setMetric] = useState<Metric>('drinks');
   const range: RangeKey = isRange(params.range) ? params.range : 'month';
   const [back, setBack] = useState(0);
@@ -93,10 +93,12 @@ export default function Statistics() {
   const chart = buckets(range, metric, entries, today, { back, group: by });
   const topDay = peak(weekdays);
   const amount = (item: Ranked) =>
-    metric === 'drinks' ? plural(item.count, 'drink') : `${metricFormat[metric](item.value)}, ${plural(item.count, 'drink')}`;
+    metric === 'drinks' ? plural(item.count, 'drink') : `${metricFormat(metric, currency)(item.value)}, ${plural(item.count, 'drink')}`;
   // Weekly and monthly averages from a few days of data would be guesses.
   const enoughForWeeks = stats.days >= 7;
   const enoughForMonths = stats.days >= 28;
+  // Says why a price is missing from the sum when it was paid in something else.
+  const mixed = entries !== all;
   const priced = sum.drinks - sum.unknownPrice;
 
   return (
@@ -122,8 +124,8 @@ export default function Statistics() {
             <BarChart
               key={`${range}-${back}-${by}-${metric}`}
               buckets={chart}
-              format={metricFormat[metric]}
-              summary={{ value: metricTotal(sum, metric), label: title }}
+              format={metricFormat(metric, currency)}
+              summary={{ value: metricTotal(sum, metric, currency), label: title }}
               height={176}
             />
             {groups.length > 1 ? (
@@ -135,8 +137,8 @@ export default function Statistics() {
             ) : null}
             {stats.previous ? (
               <Text variant="small" tone="textMuted">
-                That is {differencePhrase(totalOf(sum, metric), totalOf(stats.previous, metric), metric)}{' '}
-                {back === 0 ? BEFORE[range].running : BEFORE[range].over}, {metricTotal(stats.previous, metric)}.
+                That is {differencePhrase(totalOf(sum, metric), totalOf(stats.previous, metric), metric, currency)}{' '}
+                {back === 0 ? BEFORE[range].running : BEFORE[range].over}, {metricTotal(stats.previous, metric, currency)}.
               </Text>
             ) : null}
           </Card>
@@ -151,8 +153,8 @@ export default function Statistics() {
             <StatTile label="Volume" value={formatVolume(sum.volumeMl)} detail={`${formatVolume(sum.volumeMl / sum.drinks)} per drink`} />
             <StatTile
               label="Spent"
-              value={priced ? formatMoneyTotal(sum.spend) : 'No prices'}
-              detail={sum.unknownPrice ? `${plural(sum.unknownPrice, 'drink')} without a price` : 'Every drink priced'}
+              value={priced ? formatMoneyTotal(sum.spend, currency) : 'No prices'}
+              detail={sum.unknownPrice ? `${plural(sum.unknownPrice, 'drink')} without a price${mixed ? ` in ${currency}` : ''}` : 'Every drink priced'}
             />
           </View>
 
@@ -182,7 +184,7 @@ export default function Statistics() {
                 <BarChart
                   key={`${range}-${back}`}
                   buckets={weekdays}
-                  format={metricFormat.drinks}
+                  format={metricFormat('drinks', currency)}
                   summary={{ value: topDay?.title ?? '', label: 'Your most active day' }}
                   height={120}
                 />
@@ -194,15 +196,15 @@ export default function Statistics() {
             <Card style={{ gap: 0, paddingVertical: space.xs }}>
               {enoughForWeeks ? <StatRow label="Drinks per week" value={formatNumber(average.perWeek, 1)} /> : null}
               {enoughForMonths ? <StatRow label="Drinks per month" value={formatNumber(average.perMonth, 1)} /> : null}
-              {enoughForWeeks && priced ? <StatRow label="Spent per week" value={formatMoney(Math.round(average.spendPerWeek))} /> : null}
-              {enoughForMonths && priced ? <StatRow label="Spent per month" value={formatMoney(Math.round(average.spendPerMonth))} /> : null}
+              {enoughForWeeks && priced ? <StatRow label="Spent per week" value={formatMoney(Math.round(average.spendPerWeek), currency)} /> : null}
+              {enoughForMonths && priced ? <StatRow label="Spent per month" value={formatMoney(Math.round(average.spendPerMonth), currency)} /> : null}
               {stats.periodDays > 31 && stats.month ? (
                 <StatRow label="Most active month" value={stats.month.title} detail={plural(stats.month.value, 'drink')} />
               ) : null}
               {stats.priciest?.price != null ? (
-                <StatRow label="Most expensive drink" value={formatMoney(stats.priciest.price)} detail={stats.priciest.product.name} />
+                <StatRow label="Most expensive drink" value={formatMoney(stats.priciest.price, currency)} detail={stats.priciest.product.name} />
               ) : null}
-              <StatRow label="Average price" value={average.pricePerDrink === null ? 'No prices yet' : formatMoney(average.pricePerDrink)} last />
+              <StatRow label="Average price" value={average.pricePerDrink === null ? 'No prices yet' : formatMoney(average.pricePerDrink, currency)} last />
             </Card>
             <Text variant="small" tone="textMuted">
               Averages count {plural(stats.days, 'day')}, starting from the first drink you logged.

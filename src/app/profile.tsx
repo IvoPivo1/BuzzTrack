@@ -18,6 +18,10 @@ import { formatMg } from '@/domain/format';
 import { MAX_CAFFEINE_REFERENCE_MG, MIN_CAFFEINE_REFERENCE_MG, type ThemePreference } from '@/domain/types';
 import { exportFiles } from '@/domain/exportData';
 import { AccountSection } from '@/features/profile/AccountSection';
+import { CurrencySection } from '@/features/profile/CurrencySection';
+import { FavouriteSection } from '@/features/profile/FavouriteSection';
+import { NameBadge } from '@/features/profile/NameBadge';
+import { SleepSection } from '@/features/profile/SleepSection';
 import { PictureCard } from '@/features/profile/PictureCard';
 import { RemindersSection } from '@/features/profile/RemindersSection';
 import { shareFile } from '@/features/profile/shareFile';
@@ -66,9 +70,19 @@ export default function Profile() {
   return (
     <Screen title="Profile" action={<IconButton icon="close" label="Close" onPress={goBack} />}>
       <AccountSection />
+      {preferences.badge ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Text variant="title" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {preferences.displayName || 'You'}
+          </Text>
+          <NameBadge badge={preferences.badge} />
+        </View>
+      ) : null}
       <PictureCard avatar={preferences.avatar} onChange={(avatar) => updatePreferences({ avatar })} />
       {/* The key resets the field when another phone or another account changes the name. */}
       <NameField key={preferences.displayName} saved={preferences.displayName} onSave={(displayName) => updatePreferences({ displayName })} />
+
+      <FavouriteSection />
 
       <Section title="Your caffeine level">
         <Card>
@@ -90,6 +104,9 @@ export default function Profile() {
         </Text>
       </Section>
 
+      <SleepSection />
+      <CurrencySection />
+
       <Section title="Appearance">
         <Segmented label="Appearance" options={THEMES} value={preferences.theme} onChange={(theme) => updatePreferences({ theme })} />
       </Section>
@@ -106,6 +123,7 @@ export default function Profile() {
             ))
           )}
           <Button label="Add a drink" kind="secondary" icon="add" onPress={() => router.push('/my-drink')} />
+          <Button label="Tell us about a missing drink" kind="secondary" icon="chatbubble-outline" onPress={() => router.push('/missing-drink')} />
         </View>
       </Section>
 

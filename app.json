@@ -3,7 +3,7 @@
     "name": "Buzzotek",
     "slug": "buzztrack",
     "owner": "ivopivo",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "buzzotek",
@@ -64,7 +64,7 @@
         "expo-media-library",
         {
           "photosPermission": "Buzzotek uses only the photo you choose, to recognise a drink or as your profile picture.",
-          "savePhotosPermission": "Buzzotek saves your yearly recap to your photos when you ask it to.",
+          "savePhotosPermission": "Buzzotek saves your recap to your photos when you ask it to.",
           "granularPermissions": []
         }
       ],
@@ -74,6 +74,31 @@
           "icon": "./assets/images/android-icon-notification.png",
           "color": "#8B5CF6",
           "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.buzzotek.app.widgets",
+          "groupIdentifier": "group.com.buzzotek.app",
+          "widgets": [
+            {
+              "name": "TodayWidget",
+              "displayName": "Today",
+              "description": "Your drinks and caffeine today.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "accessoryCircular", "accessoryRectangular", "accessoryInline"]
+              }
+            },
+            {
+              "name": "ScanWidget",
+              "displayName": "Scan a can",
+              "description": "Opens the scanner from your Lock Screen.",
+              "ios": {
+                "supportedFamilies": ["accessoryCircular"]
+              }
+            }
+          ]
         }
       ]
     ],

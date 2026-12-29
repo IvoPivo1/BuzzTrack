@@ -2,7 +2,8 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 
-import { MONTHS } from '@/domain/dates';
+import { Text } from '@/components/ui/Text';
+import { MONTHS, WEEKDAYS, weekdayIndex } from '@/domain/dates';
 import type { DayDot } from '@/domain/wrapped';
 import { fonts } from '@/theme/tokens';
 
@@ -39,6 +40,38 @@ export function DayDots({ dots, width, height, ink }: { dots: readonly DayDot[];
                 opacity={d.caffeineMg === null ? 0.3 : 1}
               />
             ))}
+          </Svg>
+        </Drop>
+      ))}
+    </View>
+  );
+}
+
+/** A month as a calendar, Monday first, a dot for every day. */
+export function MonthDots({ dots, width, height, ink }: { dots: readonly DayDot[]; width: number; height: number; ink: string }) {
+  const before = weekdayIndex(dots[0].date);
+  const weeks = Math.ceil((before + dots.length) / 7);
+  const cell = Math.min(width / 7, (height - LETTERS) / 6);
+  const max = Math.max(1, ...dots.map((d) => d.caffeineMg ?? 0));
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', height: LETTERS }}>
+        {WEEKDAYS.map((day) => (
+          <Text key={day} variant="label" color={ink} maxFontSizeMultiplier={1} style={{ width: cell, textAlign: 'center', fontSize: 12, lineHeight: 16 }}>
+            {day[0]}
+          </Text>
+        ))}
+      </View>
+      {Array.from({ length: weeks }, (_, week) => (
+        <Drop key={week} delay={week * 90} from={-10} style={{ height: cell }}>
+          <Svg width={cell * 7} height={cell} accessible={false}>
+            {Array.from({ length: 7 }, (_, day) => {
+              const dot = dots[week * 7 + day - before];
+              if (!dot) return null;
+              const none = dot.caffeineMg === null;
+              const r = none ? 3 : Math.max(5, Math.sqrt((dot.caffeineMg ?? 0) / max) * (cell / 2 - 2));
+              return <Circle key={day} cx={cell * (day + 0.5)} cy={cell / 2} r={r} fill={ink} opacity={none ? 0.3 : 1} />;
+            })}
           </Svg>
         </Drop>
       ))}

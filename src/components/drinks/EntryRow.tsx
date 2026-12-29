@@ -3,8 +3,8 @@ import { View } from 'react-native';
 
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
-import { formatMg, formatMoney, formatVolume } from '@/domain/format';
-import type { DrinkEntry } from '@/domain/types';
+import { formatMg, formatPaid, formatVolume } from '@/domain/format';
+import type { Currency, DrinkEntry } from '@/domain/types';
 import { radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -12,17 +12,19 @@ import { Can } from './Can';
 
 interface Props {
   entry: DrinkEntry;
+  /** The one the rest of the app counts in. */
+  currency: Currency;
   /** Printed under the time, for lists that mix days. */
   day?: string;
   onPress: (entry: DrinkEntry) => void;
 }
 
 /** A logged drink. Opens the entry for editing. */
-export const EntryRow = memo(function EntryRow({ entry, day, onPress }: Props) {
+export const EntryRow = memo(function EntryRow({ entry, currency, day, onPress }: Props) {
   const theme = useTheme();
   const { product } = entry;
   const caffeine = entry.caffeineMg === null ? 'Caffeine unknown' : formatMg(entry.caffeineMg);
-  const price = entry.price === null ? 'No price' : formatMoney(entry.price, entry.currency);
+  const price = entry.price === null ? 'No price' : formatPaid(entry.price, entry.currency, currency);
   return (
     <Tappable
       onPress={() => onPress(entry)}

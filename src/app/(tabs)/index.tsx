@@ -14,10 +14,13 @@ import { dayLabel, yearOf } from '@/domain/dates';
 import { formatMg } from '@/domain/format';
 import { inRange, rankBrands, rankProducts, resolveRange, totals } from '@/domain/stats';
 import type { DrinkEntry } from '@/domain/types';
+import { freshMonth } from '@/domain/wrapped';
 import { HighlightCards } from '@/features/home/HighlightCards';
 import { QuickLog } from '@/features/home/QuickLog';
 import { TodayHero } from '@/features/home/TodayHero';
 import { WeekCard } from '@/features/home/WeekCard';
+import { FriendsToday } from '@/features/friends/FriendsToday';
+import { MonthReady } from '@/features/wrapped/MonthReady';
 import { SampleNotice } from '@/features/SampleNotice';
 import { useAccount } from '@/state/Account';
 import { useAppData } from '@/state/AppData';
@@ -31,28 +34,33 @@ export default function Home() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const today = useToday();
-  const { entries, products, catalogue, preferences, sync } = useAppData();
+  const { entries, priced, products, catalogue, preferences, sync } = useAppData();
   const { account } = useAccount();
 
   const summary = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
     const recent = entries.slice(0, 40);
-    const year = inRange(entries, resolveRange('year', today, entries));
+    const year = inRange(priced, resolveRange('year', today, priced));
     return {
-      today: totals(inRange(entries, { from: today, to: today })),
+      today: totals(inRange(priced, { from: today, to: today })),
       year: totals(year),
       yearCans: rankProducts(year).slice(0, 3).map((p) => p.sample),
       favourite: rankBrands(entries)[0],
       collection: summariseCollection(entries, catalogue),
       usual: rankProducts(recent).flatMap((r) => byId.get(r.key) ?? []).slice(0, 8),
     };
-  }, [entries, products, catalogue, today]);
+  }, [entries, priced, products, catalogue, today]);
+
+  const monthToShow = useMemo(() => freshMonth(entries, today), [entries, today]);
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: theme.background }}
       contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
-      <TodayHero today={summary.today} referenceMg={preferences.caffeineReferenceMg} name={preferences.displayName} avatar={preferences.avatar} />
+      <TodayHero
+        today={summary.today} referenceMg={preferences.caffeineReferenceMg} currency={preferences.currency}
+        name={preferences.displayName} badge={preferences.badge} avatar={preferences.avatar}
+      />
       <View style={{ padding: gutter, paddingTop: space.xl }}>
         <View style={{ width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.xxl }}>
           <SampleNotice />
@@ -66,13 +74,15 @@ export default function Home() {
             />
           ) : (
             <>
+              {monthToShow ? <MonthReady month={monthToShow} /> : null}
               {summary.usual.length > 0 ? (
                 <Section title="Your usuals">
                   <QuickLog products={summary.usual} />
                 </Section>
               ) : null}
+              {account ? <FriendsToday key={account.id} today={today} /> : null}
               <Section title="This week">
-                <WeekCard entries={entries} today={today} />
+                <WeekCard entries={priced} today={today} currency={preferences.currency} />
               </Section>
               <HighlightCards
                 favourite={summary.favourite}
@@ -84,7 +94,7 @@ export default function Home() {
               <Section title="Latest drinks" action={{ label: 'All history', onPress: () => router.navigate('/history') }}>
                 <View style={{ gap: space.sm }}>
                   {entries.slice(0, 4).map((e) => (
-                    <EntryRow key={e.id} entry={e} day={dayLabel(e.localDate, today)} onPress={openEntry} />
+                    <EntryRow key={e.id} entry={e} currency={preferences.currency} day={dayLabel(e.localDate, today)} onPress={openEntry} />
                   ))}
                 </View>
               </Section>

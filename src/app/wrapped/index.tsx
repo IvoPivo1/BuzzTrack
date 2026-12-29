@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Can } from '@/components/drinks/Can';
@@ -9,13 +9,14 @@ import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Screen } from '@/components/ui/Screen';
+import { Section } from '@/components/ui/Section';
 import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { collectibleEntries } from '@/domain/collection';
-import { yearOf } from '@/domain/dates';
+import { monthLabel, yearOf } from '@/domain/dates';
 import { plural } from '@/domain/format';
 import { rankProducts } from '@/domain/stats';
-import { MIN_WRAPPED_DRINKS, wrappedYears, type WrappedYear } from '@/domain/wrapped';
+import { MIN_WRAPPED_DRINKS, wrappedMonths, wrappedYears, type WrappedMonth, type WrappedYear } from '@/domain/wrapped';
 import { PURPLE } from '@/features/wrapped/theme';
 import { SampleNotice } from '@/features/SampleNotice';
 import { goBack } from '@/navigation';
@@ -46,6 +47,8 @@ export default function WrappedYears() {
       can: rankProducts(log.filter((e) => yearOf(e.localDate) === y.year))[0]?.sample,
     }));
   }, [entries, today]);
+  const months = useMemo(() => wrappedMonths(entries, today), [entries, today]);
+  const [allMonths, setAllMonths] = useState(false);
   const ready = years.filter((y) => y.ready);
 
   return (
@@ -81,6 +84,16 @@ export default function WrappedYears() {
           </Tappable>
         );
       })}
+      {months.length > 0 ? (
+        <Section title="Your months">
+          <View style={{ gap: space.sm }}>
+            {(allMonths ? months : months.slice(0, 6)).map((m) => (
+              <MonthRow key={m.month} month={m} />
+            ))}
+            {!allMonths && months.length > 6 ? <Button label="Show all months" kind="secondary" onPress={() => setAllMonths(true)} /> : null}
+          </View>
+        </Section>
+      ) : null}
       {years.filter((y) => y.drinks > 0).length > 1 ? (
         <Button label="Compare years" kind="secondary" icon="git-compare-outline" onPress={() => router.push('/compare')} />
       ) : null}
@@ -88,10 +101,28 @@ export default function WrappedYears() {
         <Button label="See a sample Wrapped" kind="secondary" icon="play" onPress={() => play(yearOf(today), '1')} />
       ) : (
         <Text variant="small" tone="textMuted">
-          Every year stays here. A recap follows your log, so correcting a drink corrects its year too.
+          Every recap stays here and follows your log, so correcting a drink corrects them too.
         </Text>
       )}
     </Screen>
+  );
+}
+
+function MonthRow({ month: m }: { month: WrappedMonth }) {
+  const theme = useTheme();
+  const drinks = `${plural(m.drinks, 'drink')}${m.running ? ' so far' : ''}`;
+  return (
+    <Tappable
+      hitSlop={0} accessibilityLabel={`${monthLabel(m.month)}, ${drinks}. Play`} onPress={() => play(m.month)}
+      style={[styles.month, { backgroundColor: theme.surface }]}>
+      <View style={{ flex: 1 }}>
+        <Text variant="strong">{monthLabel(m.month)}</Text>
+        <Text variant="small" tone="textMuted">
+          {drinks}
+        </Text>
+      </View>
+      <Icon name="play-circle" size={32} color={theme.accent} />
+    </Tappable>
   );
 }
 
@@ -115,6 +146,7 @@ function NotReady({ year: y }: { year: WrappedYear }) {
 
 const styles = StyleSheet.create({
   year: { borderRadius: radius.field, padding: space.xl, minHeight: 208, flexDirection: 'row', overflow: 'hidden' },
+  month: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.card, paddingHorizontal: space.lg, paddingVertical: space.md },
   number: { fontFamily: fonts.displayHeavy, fontSize: 52, lineHeight: 60, letterSpacing: -2.5 },
   can: { marginBottom: -72, marginTop: 8, marginRight: 8, transform: [{ rotate: '12deg' }] },
 });

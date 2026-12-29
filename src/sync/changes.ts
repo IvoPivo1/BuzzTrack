@@ -1,6 +1,6 @@
-import type { DrinkEntry, Preferences, Product } from '@/domain/types';
+import type { DrinkEntry, Preferences, Product, Rating } from '@/domain/types';
 
-export type RecordKind = 'entry' | 'product' | 'preferences';
+export type RecordKind = 'entry' | 'product' | 'rating' | 'preferences';
 
 /** A record the account doesn't have yet. Its content is read from the log when it is sent. */
 export interface PendingChange {
@@ -18,15 +18,17 @@ export interface SyncState {
   /** Number of the last change fetched from the account. */
   entryRev: number;
   productRev: number;
+  ratingRev: number;
 }
 
 const EPOCH = new Date(0).toISOString();
-export const EMPTY_SYNC: SyncState = { pending: {}, clock: EPOCH, entryRev: 0, productRev: 0 };
+export const EMPTY_SYNC: SyncState = { pending: {}, clock: EPOCH, entryRev: 0, productRev: 0, ratingRev: 0 };
 
 /** The parts of the app's data that belong to an account. */
 export interface AccountData {
   entries: readonly DrinkEntry[];
   customProducts: readonly Product[];
+  ratings: readonly Rating[];
   preferences: Preferences;
 }
 
@@ -60,6 +62,7 @@ export function recordChanges(state: SyncState, before: AccountData, after: Acco
   const changes = [
     ...(before.entries === after.entries ? [] : diff('entry', real(before.entries), real(after.entries), at)),
     ...diff('product', before.customProducts, after.customProducts, at),
+    ...diff('rating', before.ratings, after.ratings, at),
     ...(before.preferences === after.preferences
       ? []
       : [{ kind: 'preferences', id: PREFERENCES_ID, at, deleted: false } as const]),

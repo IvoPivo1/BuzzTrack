@@ -10,8 +10,12 @@ import { Text } from '@/components/ui/Text';
 import { ProductRow } from '@/components/drinks/ProductRow';
 import { DrinkFields } from '@/components/forms/DrinkFields';
 import { useDrinkForm } from '@/components/forms/useDrinkForm';
+import { parseTime } from '@/domain/dates';
+import { parseAmount } from '@/domain/format';
+import { mayDisturbSleep } from '@/domain/sleep';
 import { scaleCaffeine } from '@/domain/products';
 import type { Product } from '@/domain/types';
+import { SleepNote } from '@/features/SleepNote';
 import { DrinkBanner } from '@/features/DrinkBanner';
 import { useLogDrink } from '@/features/useLogDrink';
 import { confirmScan } from '@/cloud/scanner';
@@ -57,14 +61,20 @@ function ConfirmForm({ product }: { product: Product }) {
   const today = useToday();
   const log = useLogDrink();
   const { scan, volume, others, sure } = useLocalSearchParams<Params>();
-  const { products } = useAppData();
+  const { products, entries, preferences } = useAppData();
   const [initial] = useState(() => {
-    const draft = defaultDraft(product);
+    const draft = defaultDraft(product, preferences.currency, entries);
     const read = Number(volume);
     // Same strength in another can size. The AI never supplies caffeine.
     return read > 0 ? { ...draft, volumeMl: read, caffeineMg: scaleCaffeine(product, read) } : draft;
   });
   const form = useDrinkForm(initial, product);
+
+  const { date, time, caffeine } = form.values;
+  const localTime = parseTime(time);
+  const late =
+    date === today && localTime !== null &&
+    mayDisturbSleep({ localDate: date, localTime, caffeineMg: parseAmount(caffeine) ?? null }, entries, preferences.bedtime);
 
   const save = () => {
     const draft = form.submit(today);
@@ -108,7 +118,8 @@ function ConfirmForm({ product }: { product: Product }) {
           </View>
         </Section>
       ) : null}
-      <DrinkFields form={form} today={today} />
+      {late && preferences.bedtime ? <SleepNote bedtime={preferences.bedtime} /> : null}
+      <DrinkFields form={form} today={today} currency={preferences.currency} />
     </Sheet>
   );
 }

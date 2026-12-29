@@ -1,7 +1,7 @@
 import { CATALOGUE } from '@/data/catalogue';
 import { createSampleEntries } from '@/data/sampleEntries';
 import { compareYears, loggedYears, monthsOf } from '@/domain/compare';
-import { buildWrapped, slidesOf, wrappedYears } from '@/domain/wrapped';
+import { buildWrapped, freshMonth, slidesOf, wrappedMonths, wrappedYears } from '@/domain/wrapped';
 import { factsOf, spokenOf, textOf } from '@/features/wrapped/text';
 
 import { entry } from './fixtures';
@@ -9,14 +9,14 @@ import { entry } from './fixtures';
 const TODAY = '2026-12-25';
 const nocco = { productId: 'nocco-caribbean-330', product: { ...entry('2026-01-01').product, brand: 'NOCCO', name: 'Caribbean' } };
 const build = (log: Parameters<typeof buildWrapped>[0], year = '2026', today = TODAY) => {
-  const w = buildWrapped(log, CATALOGUE, year, today);
+  const w = buildWrapped(log, CATALOGUE, year, today, 'SEK');
   if (!w) throw new Error('expected a recap');
   return w;
 };
 
 test('a year needs three drinks', () => {
-  expect(buildWrapped([entry('2026-12-01'), entry('2026-12-02')], CATALOGUE, '2026', TODAY)).toBeNull();
-  expect(buildWrapped([], CATALOGUE, '2026', TODAY)).toBeNull();
+  expect(buildWrapped([entry('2026-12-01'), entry('2026-12-02')], CATALOGUE, '2026', TODAY, 'SEK')).toBeNull();
+  expect(buildWrapped([], CATALOGUE, '2026', TODAY, 'SEK')).toBeNull();
   expect(build([entry('2026-12-01'), entry('2026-12-01'), entry('2026-12-02')]).totals.drinks).toBe(3);
 });
 
@@ -74,7 +74,7 @@ test('sample and real drinks never mix', () => {
   const sample = createSampleEntries(CATALOGUE, TODAY, '23:59');
   expect(build(sample)).toMatchObject({ isSample: true });
   expect(slidesOf(build(sample))).toHaveLength(11);
-  expect(buildWrapped([...sample, entry(TODAY)], CATALOGUE, '2026', TODAY)).toBeNull();
+  expect(buildWrapped([...sample, entry(TODAY)], CATALOGUE, '2026', TODAY, 'SEK')).toBeNull();
 });
 
 test('no slide ever shows a broken figure', () => {
@@ -105,4 +105,28 @@ test('a running year is compared with the same stretch of the other', () => {
   expect(whole.through).toBeNull();
   expect(whole.sides.map((s) => s.totals.drinks)).toEqual([2, 2]);
   expect(loggedYears(log)).toEqual(['2026', '2025']);
+});
+
+test('a month has a short recap of its own', () => {
+  const log = [entry('2026-10-05', nocco), entry('2026-11-30'), entry('2026-12-01'), entry('2026-12-02'), entry('2026-12-02', nocco)];
+  const w = build(log, '2026-12');
+  expect(w).toMatchObject({ kind: 'month', name: 'December', running: true, through: TODAY, days: 25 });
+  expect(w.totals.drinks).toBe(3);
+  expect(w.dots).toHaveLength(25);
+  expect(w.collection).toMatchObject({ different: 2, newFinds: 0 });
+  expect(slidesOf(w)).toEqual(['intro', 'drinks', 'caffeine', 'money', 'product', 'summary']);
+  for (const id of slidesOf(w)) expect(spokenOf(id, w)).not.toMatch(/NaN|undefined|null|year|\.\./);
+  expect(factsOf(w).map((f) => f.label)).not.toContain('Top month');
+  expect(build(log, '2026-12', '2026-12-31').running).toBe(false);
+  expect(build(log, '2026-12', '2027-01-03')).toMatchObject({ running: false, through: '2026-12-31', days: 31 });
+});
+
+test('Home points at last month for a week', () => {
+  const log = [entry('2026-12-01'), entry('2026-12-02'), entry('2026-12-03'), entry('2026-11-03')];
+  expect(wrappedMonths(log, TODAY)).toEqual([{ month: '2026-12', drinks: 3, running: true }]);
+  expect(freshMonth(log, '2027-01-01')).toBe('2026-12');
+  expect(freshMonth(log, '2027-01-07')).toBe('2026-12');
+  expect(freshMonth(log, '2027-01-08')).toBeNull();
+  expect(freshMonth(log, '2026-12-02')).toBeNull();
+  expect(freshMonth(log.map((e) => ({ ...e, isSample: true })), '2027-01-01')).toBeNull();
 });
