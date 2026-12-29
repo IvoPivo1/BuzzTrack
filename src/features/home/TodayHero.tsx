@@ -8,20 +8,24 @@ import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { formatMg, formatMoney, formatVolume } from '@/domain/format';
 import type { Totals } from '@/domain/stats';
+import type { Badge, Currency } from '@/domain/types';
 import { FriendsButton } from '@/features/friends/FriendsButton';
+import { NameBadge } from '@/features/profile/NameBadge';
 import { Avatar } from '@/features/profile/Avatar';
 import { brand, gutter, maxContentWidth, onBrand, radius, space } from '@/theme/tokens';
 
 interface Props {
   today: Totals;
   referenceMg: number;
+  currency: Currency;
   name: string;
+  badge: Badge | null;
   avatar: string | null;
 }
 
 const CAN = 236;
 
-export function TodayHero({ today, referenceMg, name, avatar }: Props) {
+export function TodayHero({ today, referenceMg, currency, name, badge, avatar }: Props) {
   const insets = useSafeAreaInsets();
   const over = today.caffeineMg > referenceMg;
   const unknown = today.unknownCaffeine;
@@ -47,9 +51,12 @@ export function TodayHero({ today, referenceMg, name, avatar }: Props) {
 
         <View style={styles.main}>
           <View style={styles.words}>
-            <Text variant="heading" color={onBrand}>
-              {name ? `Today, ${name}` : 'Today'}
-            </Text>
+            <View style={styles.greeting}>
+              <Text variant="heading" color={onBrand}>
+                {name ? `Today, ${name}` : 'Today'}
+              </Text>
+              {badge ? <NameBadge badge={badge} /> : null}
+            </View>
             <View accessible accessibilityLabel={`${today.drinks} ${today.drinks === 1 ? 'drink' : 'drinks'} today`}>
               <Text variant="hero" color={onBrand} numberOfLines={1}>
                 {today.drinks}
@@ -81,7 +88,7 @@ export function TodayHero({ today, referenceMg, name, avatar }: Props) {
         <View style={styles.figures}>
           <Figure value={formatVolume(today.volumeMl)} label="volume" />
           <Figure
-            value={formatMoney(today.spend)}
+            value={formatMoney(today.spend, currency)}
             label={today.unknownPrice > 0 ? `spent, ${today.unknownPrice} unpriced` : 'spent'}
           />
         </View>
@@ -113,6 +120,7 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', gap: space.md },
   main: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   words: { flex: 1, justifyContent: 'space-between', paddingVertical: space.sm },
+  greeting: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm, rowGap: 2 },
   caffeine: { gap: 2 },
   can: { transform: [{ rotate: '7deg' }], marginRight: space.lg },
   figures: { flexDirection: 'row', gap: space.lg },

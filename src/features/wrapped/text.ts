@@ -38,12 +38,12 @@ export function textOf(id: SlideId, w: Wrapped): SlideText {
     case 'intro':
       return {
         lead: w.isSample ? 'A sample of' : 'Your',
-        main: `${w.year} Energy Wrapped`,
-        rest: [w.running ? `The year so far, up to ${longDay(w.through)}.` : 'The whole year, one can at a time.'],
+        main: w.kind === 'month' ? `${w.name} mini Wrapped` : `${w.year} Energy Wrapped`,
+        rest: [w.running ? `The ${w.kind} so far, up to ${longDay(w.through)}.` : `The whole ${w.kind}, one can at a time.`],
       };
     case 'drinks':
       return {
-        lead: w.running ? `So far in ${w.year} you had` : `In ${w.year} you had`,
+        lead: w.running ? `So far in ${w.name} you had` : `In ${w.name} you had`,
         main: formatNumber(t.drinks),
         rest: [t.drinks === 1 ? 'energy drink' : 'energy drinks'],
       };
@@ -61,8 +61,8 @@ export function textOf(id: SlideId, w: Wrapped): SlideText {
     case 'money':
       return {
         lead: 'It cost you',
-        main: formatMoneyTotal(t.spend),
-        rest: [`${formatMoney(w.pricePerDrink ?? 0)} a drink on average.`, ...notCounted(t.unknownPrice, 'a price')],
+        main: formatMoneyTotal(t.spend, w.currency),
+        rest: [`${formatMoney(w.pricePerDrink ?? 0, w.currency)} a drink on average.`, ...notCounted(t.unknownPrice, 'a price')],
       };
     case 'brand': {
       const { item } = w.brand;
@@ -126,13 +126,13 @@ export function textOf(id: SlideId, w: Wrapped): SlideText {
       };
     }
     case 'summary':
-      return { lead: '', main: `Your ${w.year}`, rest: [] };
+      return { lead: '', main: `Your ${w.name}`, rest: [] };
   }
 }
 
 /** One paragraph for screen readers. The summary slide lists everything on the poster. */
 export function spokenOf(id: SlideId, w: Wrapped): string {
-  if (id === 'summary') return `${w.isSample ? 'Sample summary' : 'Summary'} of ${w.year}. ${factsOf(w).map((f) => `${f.label}: ${f.value}`).join('. ')}`;
+  if (id === 'summary') return `${w.isSample ? 'Sample summary' : 'Summary'} of ${w.name}. ${factsOf(w).map((f) => `${f.label}: ${f.value}`).join('. ')}`;
   const { lead, main, rest } = textOf(id, w);
   return [`${lead} ${main}.`, ...rest].join(' ');
 }
@@ -143,11 +143,12 @@ export function factsOf(w: Wrapped): { label: string; value: string }[] {
     { label: 'Drinks', value: formatNumber(w.totals.drinks) },
     { label: 'Volume', value: formatVolume(w.totals.volumeMl) },
     w.caffeinePerDay !== null && { label: 'Caffeine', value: formatMg(w.totals.caffeineMg) },
-    w.pricePerDrink !== null && { label: 'Spent', value: formatMoneyTotal(w.totals.spend) },
+    w.pricePerDrink !== null && { label: 'Spent', value: formatMoneyTotal(w.totals.spend, w.currency) },
     { label: 'Top brand', value: w.brand.item.label },
     w.product.item.count > 1 && { label: 'Favourite', value: w.product.item.label },
-    { label: 'Top month', value: w.month.item.title.split(' ')[0] },
+    w.kind === 'year' && { label: 'Top month', value: w.month.item.title.split(' ')[0] },
     { label: 'Different drinks', value: formatNumber(w.collection.different) },
+    w.kind === 'month' && w.collection.newFinds > 0 && { label: 'New finds', value: formatNumber(w.collection.newFinds) },
   ];
   return facts.filter((f) => f !== false);
 }

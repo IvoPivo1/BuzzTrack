@@ -20,11 +20,11 @@ import { gutter, space } from '@/theme/tokens';
 
 /**
  * Pick a drink to log. With `replace`, picks the product for an existing entry instead.
- * With `scan`, corrects what the camera saw.
+ * With `scan`, corrects what the camera saw. With `favourite`, picks the drink on the profile.
  */
 export default function LogDrink() {
-  const { replace, scan, query: start } = useLocalSearchParams<{ replace?: string; scan?: string; query?: string }>();
-  const { products, entries, updateEntry } = useAppData();
+  const { replace, scan, favourite, query: start } = useLocalSearchParams<{ replace?: string; scan?: string; favourite?: string; query?: string }>();
+  const { products, entries, updateEntry, updatePreferences } = useAppData();
   const insets = useSafeAreaInsets();
   const log = useLogDrink();
   const [query, setQuery] = useState(start ?? '');
@@ -49,6 +49,11 @@ export default function LogDrink() {
   const addOwn = () => router.push({ pathname: '/my-drink', params: { name: query.trim(), log: replace ? '' : '1', scan } });
 
   const choose = (product: Product) => {
+    if (favourite) {
+      updatePreferences({ favouriteProductId: product.id });
+      goBack();
+      return;
+    }
     const entry = replace ? entries.find((e) => e.id === replace) : undefined;
     if (!entry) {
       router.push({ pathname: '/log/[productId]', params: { productId: product.id, scan, sure: '1' } });
@@ -60,7 +65,7 @@ export default function LogDrink() {
   };
 
   return (
-    <Sheet title={replace ? 'Change drink' : 'Log a drink'} scroll={false}>
+    <Sheet title={favourite ? 'Your favourite' : replace ? 'Change drink' : 'Log a drink'} scroll={false}>
       <View style={{ paddingHorizontal: gutter, gap: space.md, paddingBottom: space.md }}>
         <Field
           label="Search"
@@ -86,7 +91,7 @@ export default function LogDrink() {
             product={item}
             onPress={choose}
             onQuickLog={
-              replace
+              replace || favourite
                 ? undefined
                 : (p) => {
                     log(p);
@@ -103,11 +108,19 @@ export default function LogDrink() {
         ListEmptyComponent={
           <EmptyState
             title="No match"
-            message={query.trim() ? `"${query.trim()}" isn't in the catalogue yet. Add it once and it stays in your list.` : 'Try another brand.'}
+            message={query.trim() ? `"${query.trim()}" isn't in the catalogue yet. Add it once and it stays in your list, or ask us to add it for everyone.` : 'Try another brand.'}
           />
         }
         ListFooterComponent={
-          <Button label="Add a drink that's missing" kind={results.length ? 'secondary' : 'primary'} icon="create-outline" onPress={addOwn} style={{ marginTop: space.sm }} />
+          favourite ? undefined : (
+            <View style={{ gap: space.sm, marginTop: space.sm }}>
+              <Button label="Add it to my own drinks" kind={results.length ? 'secondary' : 'primary'} icon="create-outline" onPress={addOwn} />
+              <Button
+                label="My drink is missing" kind="secondary" icon="chatbubble-outline"
+                onPress={() => router.push({ pathname: '/missing-drink', params: { name: query.trim() } })}
+              />
+            </View>
+          )
         }
       />
     </Sheet>

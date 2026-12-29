@@ -1,4 +1,4 @@
-import type { CanArt, Currency, DrinkEntry, Preferences, Product, ProductCategory, ProductSnapshot, ThemePreference } from '@/domain/types';
+import type { Badge, CanArt, Currency, DrinkEntry, Preferences, Product, ProductCategory, ProductSnapshot, Rating, ThemePreference } from '@/domain/types';
 import type { RemoteRecord } from '@/sync/remote';
 
 /** Database rows as the API sends them, and their translation to and from the app's types. */
@@ -137,12 +137,34 @@ export function customProductToRow(userId: string, { id, at, value }: RemoteReco
   };
 }
 
+export interface RatingRow {
+  product_id: string;
+  stars: number | null;
+  edited_at: string;
+  deleted_at: string | null;
+  rev: number;
+}
+
+export const ratingFrom = (row: RatingRow): RemoteRecord<Rating> => ({
+  id: row.product_id,
+  at: iso(row.edited_at),
+  value: row.stars === null ? null : { id: row.product_id, stars: row.stars },
+});
+
+export const ratingToRow = (userId: string, { id, at, value }: RemoteRecord<Rating>) => ({
+  user_id: userId, product_id: id, stars: value?.stars ?? null, edited_at: at, deleted_at: value ? null : at,
+});
+
 export interface PreferencesRow {
   caffeine_reference_mg: number;
   currency: Currency;
   theme: ThemePreference;
+  favourite_product_id: string | null;
+  bedtime: string | null;
+  share_today: boolean;
+  share_ratings: boolean;
   edited_at: string;
-  users: { display_name: string; avatar: string | null };
+  users: { display_name: string; avatar: string | null; badge: Badge | null };
 }
 
 export const preferencesFrom = (row: PreferencesRow): { at: string; value: Preferences } => ({
@@ -153,5 +175,22 @@ export const preferencesFrom = (row: PreferencesRow): { at: string; value: Prefe
     caffeineReferenceMg: row.caffeine_reference_mg,
     currency: row.currency,
     theme: row.theme,
+    favouriteProductId: row.favourite_product_id,
+    bedtime: row.bedtime,
+    shareToday: row.share_today,
+    shareRatings: row.share_ratings,
+    badge: row.users.badge,
   },
+});
+
+/** The name, picture and badge live in `users`. The badge is not the app's to change. */
+export const preferencesToRow = (at: string, value: Preferences) => ({
+  caffeine_reference_mg: value.caffeineReferenceMg,
+  currency: value.currency,
+  theme: value.theme,
+  favourite_product_id: value.favouriteProductId,
+  bedtime: value.bedtime,
+  share_today: value.shareToday,
+  share_ratings: value.shareRatings,
+  edited_at: at,
 });

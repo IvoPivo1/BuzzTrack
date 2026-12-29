@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(112);
+select plan(148);
 
 create function pg_temp.sign_in(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),
@@ -220,6 +220,85 @@ select throws_ok($$select list_friends()$$, '42501', null, 'friends need an acco
 select throws_ok($$select add_friend('x')$$, '42501', null, 'adding a friend needs an account');
 select throws_ok($$select block_person('00000000-0000-0000-0000-00000000000a')$$, '42501', null, 'blocking needs an account');
 
+-- Version 1.1. The badge, sharing today's drinks, reactions, ratings and tips about missing drinks.
+reset role;
+update users set badge = 'owner' where id = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select throws_ok($$update users set badge = 'owner'$$, '42501', null, 'nobody can give themselves the badge');
+select results_eq($$select state, badge, favourite_product_id from list_friends()$$, $$values ('incoming', 'owner', null::text)$$, 'the badge also shows on a request');
+select accept_friend('00000000-0000-0000-0000-00000000000b');
+select pg_temp.log_drink('00000000-0000-0000-0000-00000000000a', 'today', 'red-bull-original-250', current_date);
+update drink_entries set consumed_at = now() - interval '1 minute', edited_at = now() + interval '1 second' where id = 'today';
+insert into product_ratings (user_id, product_id, stars, edited_at) values
+  ('00000000-0000-0000-0000-00000000000a', 'red-bull-original-250', 4, now()), ('00000000-0000-0000-0000-00000000000a', 'custom-1', 5, now());
+select throws_ok($$insert into product_ratings (user_id, product_id, stars, edited_at) values ('00000000-0000-0000-0000-00000000000b', 'red-bull-original-250', 1, now())$$,
+  '42501', null, 'nobody can rate for someone else');
+select throws_ok($$insert into product_ratings (user_id, product_id, stars, edited_at) values ('00000000-0000-0000-0000-00000000000a', 'x', 6, now())$$,
+  '23514', null, 'there are five stars');
+update product_ratings set stars = 1, edited_at = now() - interval '1 hour' where product_id = 'red-bull-original-250';
+select is((select stars::int from product_ratings where product_id = 'red-bull-original-250'), 4, 'an older rating does not replace a newer one');
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is((select count(*)::int from friends_today(current_date)), 0, 'drinks are not shared until someone chooses to');
+select is((select count(*)::int from friend_ratings('red-bull-original-250')), 0, 'nor are ratings');
+select is((select count(*)::int from product_ratings), 0, 'the ratings table stays closed to friends');
+select is(react_to_drink('00000000-0000-0000-0000-00000000000a', 'today', 'yum'), false, 'a drink that is not shared gets no reaction');
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update user_preferences set share_today = true, share_ratings = true, favourite_product_id = 'red-bull-original-250', edited_at = now() + interval '1 second';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is((select favourite_product_id from list_friends()), 'red-bull-original-250', 'friends see the favourite someone picked');
+select results_eq($$select user_id, entry_id, product_id, reactions from friends_today(current_date)$$,
+  $$values ('00000000-0000-0000-0000-00000000000a'::uuid, 'today', 'red-bull-original-250', '[]'::jsonb)$$, 'friends see a shared drink');
+select is((select count(*)::int from friends_today(current_date - 1)), 0, 'only of the day they ask for');
+select results_eq($$select display_name, stars::int from friend_ratings('red-bull-original-250')$$, $$values ('Ada', 4)$$, 'friends see shared ratings');
+select is((select count(*)::int from friend_ratings('custom-1')), 0, 'but not of a drink someone added themselves');
+select throws_ok($$select react_to_drink('00000000-0000-0000-0000-00000000000a', 'today', 'boo')$$, '23514', null, 'only the known reactions work');
+select is(react_to_drink('00000000-0000-0000-0000-00000000000a', 'today', 'yum'), true, 'a friend can react');
+select is(react_to_drink('00000000-0000-0000-0000-00000000000a', 'today', 'wow'), true, 'and change it');
+select is(react_to_drink('00000000-0000-0000-0000-00000000000b', 'today', 'wow'), false, 'not to a drink of their own');
+select throws_ok($$select * from private.reactions$$, '42501', null, 'the app cannot read the table of reactions');
+select throws_ok($$select * from private.shared_drinks('00000000-0000-0000-0000-00000000000a')$$, '42501', null, 'nor go around the check for friends');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is((select reactions from friends_today(current_date)), '[{"by": "00000000-0000-0000-0000-00000000000b", "emoji": "wow"}]'::jsonb, 'A sees who reacted, once');
+
+-- C is a friend of A but not of B, and must not learn who B is.
+reset role;
+insert into private.friendships (requester_id, addressee_id, accepted_at) values ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-00000000000a', now());
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select is((select reactions from friends_today(current_date)), '[{"by": null, "emoji": "wow"}]'::jsonb, 'other friends see the reaction without a name');
+select remove_friend('00000000-0000-0000-0000-00000000000a');
+select is((select count(*)::int from friends_today(current_date)) + (select count(*)::int from friend_ratings('red-bull-original-250')), 0, 'after the friendship nothing is shared');
+select is(react_to_drink('00000000-0000-0000-0000-00000000000a', 'today', 'yum'), false, 'and nobody else can react');
+
+-- A drink someone added themselves, and one from two days ago, stay private.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+update drink_entries set consumed_at = now() - interval '25 hours', edited_at = now() + interval '2 seconds' where id = 'today';
+select is((select count(*)::int from friends_today(current_date)), 0, 'a drink stops being shared after a day');
+update drink_entries set consumed_at = now(), product_id = null, custom_product_id = 'custom-1', edited_at = now() + interval '3 seconds' where id = 'today';
+select is((select count(*)::int from friends_today(current_date)), 0, 'a drink of their own stays private');
+update drink_entries set product_id = 'red-bull-original-250', custom_product_id = null, edited_at = now() + interval '4 seconds' where id = 'today';
+select is((select count(*)::int from friends_today(current_date)), 1, 'and is shared again as a catalogue drink');
+update user_preferences set share_today = false, edited_at = now() + interval '2 seconds';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is((select count(*)::int from friends_today(current_date)), 0, 'switching sharing off hides it at once');
+
+select is(suggest_drink(' Hell ', 'Classic'), 'sent', 'a missing drink can be sent in');
+select throws_ok($$select suggest_drink(' ', 'x')$$, '23514', null, 'it needs a brand');
+select is((select string_agg(distinct suggest_drink('Hell', 'n' || i), ',') from generate_series(1, 9) i), 'sent', 'ten a day are fine');
+select is(suggest_drink('Hell', 'more'), 'limit', 'an eleventh is not');
+select throws_ok($$select * from private.missing_drinks$$, '42501', null, 'the app cannot read what others sent in');
+select pg_temp.sign_out();
+select throws_ok($$select friends_today(current_date)$$, '42501', null, 'today needs an account');
+select throws_ok($$select suggest_drink('a', 'b')$$, '42501', null, 'sending in a drink needs an account');
+select throws_ok($$select * from product_ratings$$, '42501', null, 'ratings are closed without an account');
+
+-- So that deleting A has a reaction of A and a tip to clean up.
+reset role;
+insert into private.missing_drinks (user_id, brand, name) values ('00000000-0000-0000-0000-00000000000a', 'x', 'y');
+insert into private.reactions (owner_id, entry_id, user_id, emoji)
+  select user_id, id, '00000000-0000-0000-0000-00000000000a', 'yum' from drink_entries where user_id = '00000000-0000-0000-0000-00000000000b' limit 1;
+
 -- Deleting an account removes everything that belongs to it and nothing else.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 update drink_entries set product_id = null, custom_product_id = 'custom-1', edited_at = now() + interval '3 seconds' where id = 'e1';
@@ -236,7 +315,10 @@ select is(
   + (select count(*)::int from private.friend_codes where user_id = '00000000-0000-0000-0000-00000000000a')
   + (select count(*)::int from private.friendships)
   + (select count(*)::int from private.blocks)
-  + (select count(*)::int from private.reports),
+  + (select count(*)::int from private.reports)
+  + (select count(*)::int from product_ratings where user_id = '00000000-0000-0000-0000-00000000000a')
+  + (select count(*)::int from private.reactions)
+  + (select count(*)::int from private.missing_drinks where user_id = '00000000-0000-0000-0000-00000000000a'),
   0, 'nothing of A is left');
 select is((select count(*)::int from drink_entries where user_id = '00000000-0000-0000-0000-00000000000b'), 1, 'B is untouched');
 

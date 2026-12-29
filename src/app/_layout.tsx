@@ -92,6 +92,7 @@ function App() {
           <Stack.Screen name="log/[productId]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="collected/[key]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="missing-drink" options={{ presentation: 'modal' }} />
           <Stack.Screen name="my-drink" options={{ presentation: 'modal' }} />
         </Stack>
       </View>

@@ -1,6 +1,6 @@
 import { toDateKey, toInstant, toTimeKey, yearOf } from '@/domain/dates';
 import { snapshotOf } from '@/domain/products';
-import type { DrinkEntry, Product } from '@/domain/types';
+import type { Currency, DrinkEntry, Product } from '@/domain/types';
 
 export interface DrinkDraft {
   localDate: string;
@@ -15,25 +15,32 @@ export function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function defaultDraft(product: Product, now = new Date()): DrinkDraft {
+/** Prices in the catalogue are Swedish. In another currency, what this drink cost last time is the best guess. */
+function usualPrice(product: Product, currency: Currency, entries: readonly DrinkEntry[]): number | null {
+  if (currency === 'SEK') return product.defaultPriceSek;
+  return entries.find((e) => e.productId === product.id && e.price !== null && e.currency === currency)?.price ?? null;
+}
+
+/** Expects entries sorted newest first. */
+export function defaultDraft(product: Product, currency: Currency, entries: readonly DrinkEntry[], now = new Date()): DrinkDraft {
   return {
     localDate: toDateKey(now),
     localTime: toTimeKey(now),
     volumeMl: product.volumeMl,
     caffeineMg: product.caffeineMg,
-    price: product.defaultPriceSek,
+    price: usualPrice(product, currency, entries),
     note: '',
   };
 }
 
-export function createEntry(product: Product, draft: DrinkDraft): DrinkEntry {
+export function createEntry(product: Product, draft: DrinkDraft, currency: Currency): DrinkEntry {
   return {
     ...draft,
     id: newId(),
     productId: product.id,
     product: snapshotOf(product),
     consumedAt: toInstant(draft.localDate, draft.localTime),
-    currency: 'SEK',
+    currency,
     isSample: false,
   };
 }

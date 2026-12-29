@@ -75,7 +75,7 @@ test('ranking by money or caffeine leaves out what is unknown', () => {
 });
 
 test('differences are put in words', () => {
-  expect(differencePhrase(5, 3, 'drinks')).toBe('2 drinks more than');
-  expect(differencePhrase(2, 3, 'drinks')).toBe('1 drink fewer than');
-  expect(differencePhrase(10.1, 10.1, 'spend')).toBe('as much as');
+  expect(differencePhrase(5, 3, 'drinks', 'SEK')).toBe('2 drinks more than');
+  expect(differencePhrase(2, 3, 'drinks', 'SEK')).toBe('1 drink fewer than');
+  expect(differencePhrase(10.1, 10.1, 'spend', 'SEK')).toBe('as much as');
 });

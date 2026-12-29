@@ -12,7 +12,8 @@ import type { Repository } from '@/data/repository';
 import { createSampleEntries } from '@/data/sampleEntries';
 import { toDateKey, toInstant, toTimeKey } from '@/domain/dates';
 import { snapshotOf } from '@/domain/products';
-import { DEFAULT_PREFERENCES, type DrinkEntry, type Preferences, type Product } from '@/domain/types';
+import { inCurrency } from '@/domain/stats';
+import { DEFAULT_PREFERENCES, type Currency, type DrinkEntry, type Preferences, type Product, type Rating } from '@/domain/types';
 
 import { EMPTY_SYNC, recordChanges, type SyncState } from '@/sync/changes';
 import { SyncError } from '@/sync/remote';
@@ -44,6 +45,9 @@ interface AppData {
   products: readonly Product[];
   /** Newest first. */
   entries: readonly DrinkEntry[];
+  /** The same drinks for sums of money: a price in another currency than the chosen one counts as no price. */
+  priced: readonly DrinkEntry[];
+  ratings: readonly Rating[];
   preferences: Preferences;
   hasSampleData: boolean;
   logDrink: (product: Product, draft: DrinkDraft) => DrinkEntry;
@@ -52,7 +56,11 @@ interface AppData {
   restoreEntry: (entry: DrinkEntry) => void;
   saveCustomProduct: (product: Product) => void;
   deleteCustomProduct: (id: string) => void;
+  /** 1 to 5, or null to take the rating back. */
+  rateDrink: (productId: string, stars: number | null) => void;
   updatePreferences: (patch: Partial<Preferences>) => void;
+  /** Corrects the currency of prices that were already logged. The amounts stay as they are. */
+  relabelPrices: (from: Currency, to: Currency) => void;
   loadSampleData: () => void;
   clearSampleData: () => void;
   deleteAllData: () => void;
@@ -76,12 +84,13 @@ interface Snapshot {
   catalogue: readonly Product[];
   customProducts: readonly Product[];
   entries: readonly DrinkEntry[];
+  ratings: readonly Rating[];
   preferences: Preferences;
   sync: SyncState;
 }
 
 const EMPTY: Snapshot = {
-  catalogue: [], customProducts: [], entries: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC,
+  catalogue: [], customProducts: [], entries: [], ratings: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC,
 };
 
 /** Whose data is open, and where this phone keeps it. A new object for every sign-in and sign-out. */
@@ -98,9 +107,9 @@ const LEAVE_WAIT_MS = 8_000;
 async function openScope(accountId: string | null): Promise<{ scope: Scope; snapshot: Snapshot }> {
   const repository = createLocalRepository(accountId);
   if (accountId !== null) await adoptGuestData(createLocalRepository(null), repository, new Date().toISOString());
-  const [catalogue, customProducts, stored, preferences, sync, firstRun] = await Promise.all([
-    loadCatalogue(), repository.loadCustomProducts(), repository.loadEntries(), repository.loadPreferences(), repository.loadSync(),
-    isFirstRun(),
+  const [catalogue, customProducts, stored, ratings, preferences, sync, firstRun] = await Promise.all([
+    loadCatalogue(), repository.loadCustomProducts(), repository.loadEntries(), repository.loadRatings(), repository.loadPreferences(),
+    repository.loadSync(), isFirstRun(),
   ]);
   let entries = stored;
   if (firstRun) {
@@ -111,7 +120,7 @@ async function openScope(accountId: string | null): Promise<{ scope: Scope; snap
     }
     await markStarted();
   }
-  return { scope: { accountId, repository }, snapshot: { catalogue, customProducts, preferences, sync, entries: sortEntries(entries) } };
+  return { scope: { accountId, repository }, snapshot: { catalogue, customProducts, ratings, preferences, sync, entries: sortEntries(entries) } };
 }
 
 export function AppDataProvider({ children }: PropsWithChildren) {
@@ -153,6 +162,7 @@ export function AppDataProvider({ children }: PropsWithChildren) {
           if (syncChanged && from === 'user') await repository.saveSync(after.sync);
           if (after.customProducts !== before.customProducts) await repository.saveCustomProducts(after.customProducts);
           if (after.entries !== before.entries) await repository.saveEntries(after.entries, changedYears(before.entries, after.entries));
+          if (after.ratings !== before.ratings) await repository.saveRatings(after.ratings);
           if (after.preferences !== before.preferences) await repository.savePreferences(after.preferences);
           if (syncChanged && from === 'account') await repository.saveSync(after.sync);
         })
@@ -315,7 +325,7 @@ export function AppDataProvider({ children }: PropsWithChildren) {
     const setEntries = (entries: DrinkEntry[]) => commit({ entries });
     return {
       logDrink(product: Product, draft: DrinkDraft) {
-        const entry = createEntry(product, draft);
+        const entry = createEntry(product, draft, latest.current.preferences.currency);
         setEntries([entry, ...latest.current.entries]);
         return entry;
       },
@@ -328,6 +338,8 @@ export function AppDataProvider({ children }: PropsWithChildren) {
               ...e,
               ...draft,
               ...(product ? { productId: product.id, product: snapshotOf(product) } : null),
+              // A price added to a drink without one is in today's currency.
+              currency: e.price === null ? latest.current.preferences.currency : e.currency,
               consumedAt: moved ? toInstant(draft.localDate, draft.localTime) : e.consumedAt,
             };
           }),
@@ -342,11 +354,20 @@ export function AppDataProvider({ children }: PropsWithChildren) {
       },
       /** Past entries keep their own copy of the name and values. */
       deleteCustomProduct(id: string) {
-        const { customProducts, entries } = latest.current;
+        const { customProducts, entries, ratings, preferences } = latest.current;
         commit({
+          ratings: ratings.some((r) => r.id === id) ? ratings.filter((r) => r.id !== id) : ratings,
           customProducts: customProducts.filter((p) => p.id !== id),
+          ...(preferences.favouriteProductId === id ? { preferences: { ...preferences, favouriteProductId: null } } : null),
           entries: entries.map((e) => (e.productId === id ? { ...e, productId: null } : e)),
         });
+      },
+      rateDrink(productId: string, stars: number | null) {
+        const others = latest.current.ratings.filter((r) => r.id !== productId);
+        commit({ ratings: stars === null ? others : [...others, { id: productId, stars }] });
+      },
+      relabelPrices(from: Currency, to: Currency) {
+        setEntries(latest.current.entries.map((e) => (e.price !== null && e.currency === from ? { ...e, currency: to } : e)));
       },
       updatePreferences(patch: Partial<Preferences>) {
         const { preferences } = latest.current;
@@ -360,15 +381,18 @@ export function AppDataProvider({ children }: PropsWithChildren) {
         setEntries([...real, ...createSampleEntries(latest.current.catalogue, toDateKey(now), toTimeKey(now))]);
       },
       clearSampleData: () => setEntries(latest.current.entries.filter((e) => !e.isSample)),
-      deleteAllData: () => commit({ entries: [], customProducts: [], preferences: DEFAULT_PREFERENCES }),
+      deleteAllData: () => commit({ entries: [], customProducts: [], ratings: [], preferences: DEFAULT_PREFERENCES }),
     };
   }, [commit]);
+
+  const priced = useMemo(() => inCurrency(data.entries, data.preferences.currency), [data.entries, data.preferences.currency]);
 
   const value = useMemo<AppData>(
     () => ({
       status,
       retry,
       ...data,
+      priced,
       sync: {
         ...progress,
         waiting: Object.keys(data.sync.pending).length,
@@ -381,7 +405,7 @@ export function AppDataProvider({ children }: PropsWithChildren) {
       hasSampleData: data.entries.some((e) => e.isSample),
       ...actions,
     }),
-    [status, retry, data, actions, progress, accountId, syncNow, leaveAccount, deleteAccount],
+    [status, retry, data, priced, actions, progress, accountId, syncNow, leaveAccount, deleteAccount],
   );
 
   return <Context value={value}>{children}</Context>;

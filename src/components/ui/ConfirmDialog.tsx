@@ -12,13 +12,16 @@ interface Props {
   title: string;
   message: string;
   confirmLabel: string;
+  cancelLabel?: string;
+  /** `danger` by default, for things that can't be undone. */
+  kind?: 'primary' | 'danger';
   /** Choices between the message and the buttons. */
   children?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ visible, title, message, confirmLabel, children, onConfirm, onCancel }: Props) {
+export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel = 'Cancel', kind = 'danger', children, onConfirm, onCancel }: Props) {
   const theme = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -31,8 +34,8 @@ export function ConfirmDialog({ visible, title, message, confirmLabel, children,
           <Text tone="textMuted">{message}</Text>
           {children}
           <View style={styles.actions}>
-            <Button label={confirmLabel} kind="danger" onPress={onConfirm} />
-            <Button label="Cancel" kind="secondary" onPress={onCancel} />
+            <Button label={confirmLabel} kind={kind} onPress={onConfirm} />
+            <Button label={cancelLabel} kind="secondary" onPress={onCancel} />
           </View>
         </View>
       </View>

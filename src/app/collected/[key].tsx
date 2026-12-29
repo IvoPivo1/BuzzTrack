@@ -14,6 +14,7 @@ import { dayLabel } from '@/domain/dates';
 import { formatMg, formatVolume, plural } from '@/domain/format';
 import { albumItems } from '@/features/collection/album';
 import { DrinkBanner } from '@/features/DrinkBanner';
+import { RatingSection } from '@/features/RatingSection';
 import { useAppData } from '@/state/AppData';
 import { useToday } from '@/state/useToday';
 import { radius, space } from '@/theme/tokens';
@@ -70,6 +71,7 @@ export default function AlbumPlace() {
         </View>
       )}
       {found ? null : <Text tone="textMuted">Log it when you come across one and it takes its place in your album.</Text>}
+      {found && canLog ? <RatingSection productId={key} /> : null}
       <Card style={{ gap: 0, paddingVertical: space.xs }}>
         {found ? (
           <>

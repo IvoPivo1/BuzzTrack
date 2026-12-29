@@ -11,13 +11,16 @@ import { Text } from '@/components/ui/Text';
 import { plural } from '@/domain/format';
 import { friendName, groupFriends, type BlockedPerson, type Friend } from '@/domain/friends';
 import { useToast } from '@/state/Toast';
+import { useToday } from '@/state/useToday';
 import { haptics } from '@/theme/haptics';
 import { space } from '@/theme/tokens';
 
 import { AddFriendForm } from './AddFriendForm';
 import { FriendRow } from './FriendRow';
+import { FriendsToday } from './FriendsToday';
 import { InviteCard } from './InviteCard';
 import { ReportButton } from './ReportButton';
+import { SharingSection } from './SharingSection';
 import { PROBLEM_TEXT, useOnline } from './useOnline';
 
 const load = async () => {
@@ -28,6 +31,7 @@ const load = async () => {
 /** Requests, friends and ways to add more, for someone who is signed in. */
 export function FriendsList({ invited }: { invited: string | null }) {
   const { showToast } = useToast();
+  const today = useToday();
   const { data, problem, reload } = useOnline(load);
   const [declining, setDeclining] = useState<Friend | null>(null);
   /** Whose request is being answered. */
@@ -97,6 +101,8 @@ export function FriendsList({ invited }: { invited: string | null }) {
         </Section>
       ) : null}
 
+      <FriendsToday today={today} whole />
+
       <Section title="Your friends">
         {data.friend.length > 0 ? (
           <View style={{ gap: space.sm }}>
@@ -111,6 +117,8 @@ export function FriendsList({ invited }: { invited: string | null }) {
           <Text tone="textMuted">Nobody here yet. Send a friend your code, or type in theirs.</Text>
         )}
       </Section>
+
+      <SharingSection />
 
       <InviteCard code={data.code} onChange={reload} />
 
@@ -146,8 +154,9 @@ export function FriendsList({ invited }: { invited: string | null }) {
       ) : null}
 
       <Text variant="small" tone="textMuted">
-        Friends see your name, your picture and which cans from the catalogue you found. They don&apos;t see when or how often you
-        drink, your caffeine, what you spend, your notes or the drinks you added yourself.
+        Friends see your name, your picture, the favourite drink you picked and which cans from the catalogue you found. Today&apos;s
+        drinks and your stars are only shown when you turn them on above. They never see at what time you drink, your caffeine, what
+        you spend, your notes or the drinks you added yourself.
       </Text>
       <Text variant="small" tone="textMuted">
         Names and pictures must not insult, threaten or upset others. Report anyone who does that. We remove such content and can

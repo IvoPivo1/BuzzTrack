@@ -1,4 +1,4 @@
-import type { DrinkEntry, Preferences, Product } from '@/domain/types';
+import type { DrinkEntry, Preferences, Product, Rating } from '@/domain/types';
 
 export interface RemoteRecord<T> {
   id: string;
@@ -19,9 +19,11 @@ export interface RemotePage<T> {
 export interface SyncRemote {
   pushEntries(records: readonly RemoteRecord<DrinkEntry>[]): Promise<void>;
   pushProducts(records: readonly RemoteRecord<Product>[]): Promise<void>;
+  pushRatings(records: readonly RemoteRecord<Rating>[]): Promise<void>;
   pushPreferences(at: string, value: Preferences): Promise<void>;
   pullEntries(afterRev: number, limit: number): Promise<RemotePage<DrinkEntry>>;
   pullProducts(afterRev: number, limit: number): Promise<RemotePage<Product>>;
+  pullRatings(afterRev: number, limit: number): Promise<RemotePage<Rating>>;
   pullPreferences(): Promise<{ at: string; value: Preferences }>;
 }
 

@@ -8,6 +8,8 @@ import { Tappable } from '@/components/ui/Tappable';
 import { Text } from '@/components/ui/Text';
 import { Icon } from '@/components/ui/Icon';
 import { addDays, dayLabel, monthOf } from '@/domain/dates';
+import { CURRENCY_SYMBOL } from '@/domain/format';
+import type { Currency } from '@/domain/types';
 import { radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -17,7 +19,7 @@ import type { DrinkForm } from './useDrinkForm';
 const SIZES = [250, 330, 355, 500];
 
 /** Inputs shared by "log a drink" and "edit drink". */
-export function DrinkFields({ form, today }: { form: DrinkForm; today: string }) {
+export function DrinkFields({ form, today, currency }: { form: DrinkForm; today: string; currency: Currency }) {
   const theme = useTheme();
   const { values, errors } = form;
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -58,7 +60,7 @@ export function DrinkFields({ form, today }: { form: DrinkForm; today: string })
 
       <Field
         label="Price paid"
-        unit="kr"
+        unit={CURRENCY_SYMBOL[currency]}
         keyboardType="decimal-pad"
         value={values.price}
         onChangeText={form.setPrice}

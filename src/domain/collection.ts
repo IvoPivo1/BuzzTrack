@@ -1,4 +1,4 @@
-import { productKey } from './stats';
+import { productKey, rankProducts } from './stats';
 import type { DrinkEntry, Product, ProductSnapshot } from './types';
 
 export interface CollectedProduct {
@@ -19,6 +19,21 @@ export interface CollectionSummary {
   /** Counted against the shared catalogue only; custom drinks are extras. */
   discovered: number;
   catalogueSize: number;
+}
+
+export interface Favourite {
+  product: ProductSnapshot;
+  /** False when it is simply the drink that was logged most. */
+  picked: boolean;
+  count: number;
+}
+
+/** The drink someone picked, or the one they had most. Nobody has a favourite before having one twice. */
+export function favouriteOf(entries: readonly DrinkEntry[], products: readonly Product[], pickedId: string | null): Favourite | null {
+  const ranked = rankProducts(collectibleEntries(entries));
+  const picked = products.find((p) => p.id === pickedId);
+  if (picked) return { product: picked, picked: true, count: ranked.find((r) => r.key === picked.id)?.count ?? 0 };
+  return ranked[0]?.count > 1 ? { product: ranked[0].sample, picked: false, count: ranked[0].count } : null;
 }
 
 /** Sample drinks fill the collection only until the first real one, so a real collection starts at zero. */

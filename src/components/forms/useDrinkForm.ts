@@ -38,7 +38,7 @@ export function validateDrink(
   if (caffeineMg === undefined) errors.caffeine = 'Use numbers only, like 160';
   else if (caffeineMg !== null && caffeineMg > LIMITS.caffeineMg) errors.caffeine = `Enter ${LIMITS.caffeineMg} mg or less`;
   if (price === undefined) errors.price = 'Use numbers only, like 17.90';
-  else if (price !== null && price > LIMITS.price) errors.price = `Enter ${LIMITS.price} kr or less`;
+  else if (price !== null && price > LIMITS.price) errors.price = `Enter ${LIMITS.price} or less`;
   if (localTime === null) errors.time = 'Use 24-hour time, like 14:30';
   else if (form.date === today && localTime > nowTime) errors.time = "That time hasn't happened yet";
 

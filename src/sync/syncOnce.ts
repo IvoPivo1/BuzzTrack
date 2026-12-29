@@ -1,4 +1,4 @@
-import type { DrinkEntry, Product } from '@/domain/types';
+import type { DrinkEntry, Product, Rating } from '@/domain/types';
 
 import {
   changeKey, PREFERENCES_ID, type AccountData, type PendingChange, type RecordKind, type SyncState,
@@ -126,6 +126,7 @@ export async function syncOnce(host: SyncHost, remote: SyncRemote): Promise<{ re
   // Own drinks go first, because entries refer to them.
   await sendAll<Product>('product', host.read().customProducts, (r) => remote.pushProducts(r));
   await sendAll<DrinkEntry>('entry', host.read().entries, (r) => remote.pushEntries(r));
+  await sendAll<Rating>('rating', host.read().ratings, (r) => remote.pushRatings(r));
   const settings = host.read().sync.pending[changeKey('preferences', PREFERENCES_ID)];
   if (settings) {
     await remote.pushPreferences(settings.at, host.read().preferences);
@@ -148,6 +149,15 @@ export async function syncOnce(host: SyncHost, remote: SyncRemote): Promise<{ re
       const { entries, sync } = host.read();
       const merged = merge('entry', entries, page.records, sync);
       host.write({ entries: merged.list, sync: { ...merged.sync, entryRev: page.rev } });
+    },
+  );
+  await fetchAll(
+    (rev, limit) => remote.pullRatings(rev, limit),
+    () => host.read().sync.ratingRev,
+    (page) => {
+      const { ratings, sync } = host.read();
+      const merged = merge('rating', ratings, page.records, sync);
+      host.write({ ratings: merged.list, sync: { ...merged.sync, ratingRev: page.rev } });
     },
   );
   const { at, value } = await remote.pullPreferences();

@@ -34,7 +34,7 @@ async function phone(email: string) {
   const self = {
     client,
     userId,
-    data: { entries: [], customProducts: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC } as LocalData,
+    data: { entries: [], customProducts: [], ratings: [], preferences: DEFAULT_PREFERENCES, sync: EMPTY_SYNC } as LocalData,
     change(patch: Partial<LocalData>) {
       const after = { ...self.data, ...patch };
       self.data = { ...after, sync: recordChanges(self.data.sync, self.data, after, new Date().toISOString()) };
